@@ -1,5 +1,8 @@
 # CampusFlow — Security
 
+## Implementation status: rules implemented and emulator-tested (Phase 02).
+Live-cloud verification pending owner authorization — see docs/TEST_RESULTS.md.
+
 ## Principles
 
 1. **Least privilege.** Firestore security rules default-deny; nothing is publicly

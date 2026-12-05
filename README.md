@@ -9,13 +9,19 @@ Built for the ILMUcode: Jom Bina Hackathon by YTL AI Labs.
 
 ## Status
 
-**Phase 01 (Architecture & Foundation) complete.** Current capabilities:
+**Phase 02 (Authentication, Database & Trusted Backend) complete.** Current capabilities:
 
-- Public storefront shell and admin ERP shell with full navigation
-- Design system + reusable UI components
-- Shared domain contracts (types, Zod schemas, integer-sen money utilities)
-- Firebase integration boundaries with environment validation
-- Lint, type-check, unit tests and production build all passing
+- Administrator authentication (email/password, reset, sessions) + anonymous guest identity
+- Multi-organization membership model with role-based access control (owner/manager/staff)
+- Protected admin routes, functional organization switcher and user menu
+- Default-deny multi-tenant Firestore security rules (emulator-tested)
+- Trusted serverless API: atomic checkout with server-side pricing, inventory
+  reservation, payment verification, QR collection credentials, idempotency
+- Firebase emulators + seed/provisioning scripts; local API dev server
+- 53 tests: 35 unit + 8 security-rules + 10 transaction-integration (emulator-verified)
+
+See `docs/FIREBASE_SETUP.md` for exact configuration steps and
+`docs/TEST_RESULTS.md` for the verified-vs-unverified matrix.
 
 Feature pages render clearly labeled placeholders — see
 `docs/IMPLEMENTATION_STATUS.md` for exactly what is and isn't built.
@@ -33,8 +39,8 @@ npm install       # applies a rollup WASM patch only if the OS blocks the native
 npm run dev       # start development server
 ```
 
-Copy `.env.example` → `.env.local` and fill in Firebase/ILMU credentials when
-starting Phase 02. The Phase 01 app runs without any credentials.
+Copy `.env.example` → `.env.local` and fill in the Firebase credentials — exact steps in
+`docs/FIREBASE_SETUP.md`.
 
 ### Commands
 
@@ -45,7 +51,13 @@ starting Phase 02. The Phase 01 app runs without any credentials.
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript project check |
-| `npm test` | Vitest unit tests |
+| `npm test` | Unit tests (no emulator needed) |
+| `npm run test:rules` | Firestore security rules tests (emulator required) |
+| `npm run test:integration` | Order-transaction integration tests (emulator required) |
+| `npm run emulators` | Start Firebase Auth+Firestore emulators |
+| `npm run api:dev` | Local API server (:3001; Vite proxies /api) |
+| `npm run seed` | Seed fictional demo data (emulator only) |
+| `npm run provision-owner` | Trusted first-owner provisioning |
 
 ## Project Layout
 

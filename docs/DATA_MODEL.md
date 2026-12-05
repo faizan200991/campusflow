@@ -1,6 +1,8 @@
 # CampusFlow — Data Model (Firestore)
 
-> Phase 01 defines the contracts. Firestore collections are created in Phase 02.
+> Implemented in Phase 02 (organization-scoped subcollections). Roles: owner/manager/staff
+> (see docs/PERMISSIONS_MATRIX.md). All rules and transaction behavior emulator-verified;
+> see docs/TEST_RESULTS.md for live-cloud status.
 > All money is stored as **integer Malaysian sen** (RM 1 = 100 sen).
 > Timestamps are server-generated (`serverTimestamp`); display timezone is **Asia/Kuala_Lumpur**.
 
@@ -9,21 +11,21 @@
 | Collection | Key fields | Notes |
 |---|---|---|
 | `organizations` | `name`, `slug`, `university?`, `createdAt` | One per club/vendor. Slug is URL-safe, unique. |
-| `organizations/{orgId}/memberships` | `userId`, `role` (`owner`/`admin`/`treasurer`/`volunteer`), `createdAt` | Authorization backbone for rules. Subcollection. |
-| `users` | `displayName`, `email`, `defaultOrganizationId?` | Public-ish profile docs keyed by Firebase Auth UID. |
+| `organizations/{orgId}/members` | `uid`, `role` (`owner`/`manager`/`staff`), `grantedBy`, `createdAt` | Authorization backbone; NEVER client-writable (rules deny all writes). Provisioned by trusted scripts only. |
+| `users` | `displayName`, `email`, `createdAt` | Profile docs keyed by Firebase Auth UID; self-create only, updates via trusted backend. |
 | `campaigns` | `organizationId`, `slug`, `title`, `status` (`draft`/`published`/`closed`/`archived`), `startsAt?`, `endsAt?`, `createdAt` | Only `published` campaigns are publicly readable. |
 | `products` | `organizationId`, `campaignId`, `name`, `variants[]` (`id`, `name`, `priceSen`), `customizable?` | Variants are embedded (bounded array, ≤ ~20). |
-| `inventory` | `productId`, `variantId`, `availableQuantity`, `updatedAt` | Per org. Reserved units exist only inside active transactions. |
-| `orders` | `reference`, `organizationId`, `campaignId`, `trackingToken`, `customerName`, `customerContact`, `items[]`, `totalSen`, `paymentStatus`, `fulfillmentStatus`, `collectedAt?`, `createdAt` | `id` is the Firestore auto-ID; `reference` is the human-readable number (e.g. `CF-AIU-0142`) generated inside the creation transaction. `trackingToken` is a random ≥20-char opaque token. |
-| `payments` | `orderId`, `method` (`cash`/`transfer`/`qr`), `amountSen`, `status`, `verifiedByUserId?`, `verifiedAt?` | Verification writes happen via trusted API only. |
-| `collectionRecords` | `orderId`, `collectedBy`, `collectedAt` | Written by the QR collection desk; uniqueness prevents double-collection. |
+| `inventory` (org subcollection, keyed by variantId) | `productId`, `variantId`, `variantName`, `availableQuantity`, `updatedAt` | Stock model: DECREMENT-ON-ORDER inside the checkout transaction; restored on eligible cancellation (guarded by `stockReleased`). |
+| `orders` | `reference`, `campaignId`, `customerUid`, `customerName`, `customerContact?`, `items[]` (immutable product/price snapshots), `totalSen`, `paymentStatus` (`unpaid`/`paid`/`refunded`), `fulfillmentStatus` (`pending`/`confirmed`/`preparing`/`ready`/`collected`/`cancelled`), `trackingToken`, `collectionCredentialHash` (SHA-256), `stockReleased`, `collectedAt?`, `cancelledAt?` | Created ONLY through the trusted atomic transaction; reference counter (`orderCounter` on the campaign) is transactional. Credential stored hashed — plaintext returned once at creation. |
+| `payments` | `orderId`, `method`, `amountSen`, `status`, `verifiedBy`, `verifiedAt` | Created by `payment:verify` (owner/manager) through the trusted API. |
+| `collectionEvents` | `orderId`, `collectedBy`, `collectedAt` | Written transactionally with the collected status; duplicate collection rejected. |
 | `importSessions` | `organizationId`, `campaignId`, `status` (`parsing`/`review`/`approved`/`discarded`), `extractedLines[]` | Order Intelligence working documents. |
-| `auditEvents` | `organizationId`, `actorUserId`, `action`, `targetType`, `targetId`, `createdAt` | Append-only; write-only from trusted API. |
+| `auditEvents` | `organizationId`, `actorUserId`, `action`, `targetType`, `targetId`, `createdAt` | Append-only, trusted-API writes (write path lands with later-phase UI). |
 | `demoSessions` | `organizationId`, `judgeToken`, `expiresAt` | Isolated per-judge demo orgs (Phase 07). |
 
 ## Ordering & Lifecycle Rules
 
-### Order creation (atomic transaction — Phase 03)
+### Order creation (atomic transaction — implemented in Phase 02)
 1. Validate payload with `checkoutSchema`.
 2. Inside one transaction: re-read campaign (must be `published`), decrement each
    `inventory.availableQuantity` (abort if insufficient), generate the next sequential

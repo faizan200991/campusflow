@@ -63,14 +63,26 @@ docs/                Project documentation
 - **Admin:** `/admin/*` — wrapped in `AdminLayout` (grouped ERP sidebar: Workspace /
   Operations / Intelligence, breadcrumbs, org switcher, user menu).
 - **Demo:** `/demo`, `/demo/storefront`, `/demo/admin` — isolated judge environment (Phase 07).
-- **Protection:** route guards land in Phase 02 with Firebase Auth; Phase 01 routes are
-  open placeholders and clearly labeled as such.
+- **Protection:** `ProtectedRoute` (Phase 02) gates all `/admin/*` routes: Firebase
+  config check → auth-ready wait → unauthenticated redirect to `/login` with a sanitized
+  internal return path → membership check → permission check.
 
-## Firestore Multi-Tenancy (Phase 02 design target)
+## Firestore Multi-Tenancy (implemented in Phase 02)
 
-Every business document carries `organizationId`; security rules will enforce that a
-user's membership document authorizes access. Orders use Firestore transactions for
-creation/stock reservation/cancellation. See `docs/DATA_MODEL.md` and `docs/SECURITY.md`.
+Every business document lives under `organizations/{orgId}/…`; security rules authorize
+via the `members/{uid}` document role. All client writes to memberships, pricing,
+inventory and order statuses are denied — sensitive mutations run through trusted API
+services using Firestore transactions (all reads precede all writes). See
+`docs/DATA_MODEL.md`, `docs/SECURITY.md` and `docs/PERMISSIONS_MATRIX.md`.
+
+## Trusted Backend (Phase 02)
+
+`api/*` Vercel functions share `server/lib/api/middleware.ts`: Firebase ID-token
+verification, membership/permission checks, Zod validation, structured responses,
+rate limiting, body-size limits. Domain logic lives in `server/services/` (auth,
+catalog, orders). Local development runs the same handlers via
+`server/dev-server.ts` (`npm run api:dev`, proxied by Vite); `/api` is never
+intercepted by the SPA fallback.
 
 ## ILMU Integration (Phase 06)
 

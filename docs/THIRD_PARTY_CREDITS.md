@@ -10,7 +10,8 @@ All dependencies are permissively licensed. Versions are pinned in `package.json
 | react-router-dom | MIT | Client routing |
 | zod | MIT | Validation schemas (shared client/server) |
 | react-hook-form | MIT | Form state (used from Phase 03) |
-| firebase | Apache-2.0 | Firebase client SDK (Auth, Firestore — wired in Phase 02) |
+| firebase | Apache-2.0 | Firebase client SDK (Auth, Firestore) |
+| firebase-admin | Apache-2.0 | Trusted server operations (ID-token verification, transactions) — server only |
 | lucide-react | ISC | Icon set |
 
 ## Development Dependencies
@@ -24,6 +25,8 @@ All dependencies are permissively licensed. Versions are pinned in `package.json
 | vitest, jsdom, @testing-library/react, @testing-library/dom | MIT | Unit/render testing |
 | @types/react, @types/react-dom, @types/node | MIT | Type definitions |
 | @rollup/wasm-node | MIT | WASM fallback for environments where the rollup native binary is blocked (see below) |
+| @vercel/node, tsx, firebase-tools | Apache-2.0 / MIT | Serverless types, TS runner, emulator CLI (dev) |
+| @firebase/rules-unit-testing | Apache-2.0 | Firestore security-rules testing against the emulator |
 
 ## Special Note — Rollup WASM Fallback
 

@@ -8,6 +8,17 @@ CampusFlow — Intelligent Campus Commerce & Operations. ILMUcode: Jom Bina Hack
 (YTL AI Labs). Full context: `docs/PROJECT_SPECIFICATION.md`; current state:
 `docs/IMPLEMENTATION_STATUS.md`.
 
+## Phase 02 Additions
+
+- Roles are owner/manager/staff (customers are sessions without staff membership);
+  permissions via `shared/auth/roles.ts` — always check with `roleHasPermission`.
+- Status lifecycles live in `shared/domain/status.ts` — never hardcode transitions.
+- Emulator suites (tests/rules, tests/integration) MUST keep `// @vitest-environment node`
+  (jsdom's fetch patch breaks firebase-admin transaction conflict detection).
+- The seed script refuses to run without FIRESTORE_EMULATOR_HOST; never relax that guard.
+- API handlers must go through `withApi` + `requirePermission`; never trust client claims.
+- Update `docs/TEST_RESULTS.md` with real results only.
+
 ## Hard Rules
 
 1. **One phase at a time.** Follow `docs/DEVELOPMENT_ROADMAP.md`. Do not implement

@@ -1,0 +1,76 @@
+# CampusFlow — Test Results (Phase 02)
+
+All results below are from actual executed commands on the development machine
+(Windows, Node 24). Nothing is fabricated; anything not executed is labeled as such.
+
+## Unit tests (`npm test`, no emulator needed)
+
+**35 passed / 18 skipped / 0 failed** (7 files) — 2026-12-05.
+
+| Suite | Result |
+|---|---|
+| `tests/money.test.ts` | ✅ 6 passed — sen formatting, parsing, totals |
+| `tests/schemas.test.ts` | ✅ 8 passed — checkout/campaign/product/order validation |
+| `tests/status-roles.test.ts` | ✅ 7 passed — status transition matrix, role permissions |
+| `tests/config-security.test.ts` | ✅ 6 passed — service-account parsing, env validation, API schemas |
+| `tests/routes.test.tsx` | ✅ 5 passed — public layout, config-required state, 404 |
+| `tests/rules/*` (no emulator) | ⏭️ 8 skipped — honest skip (emulator env var absent) |
+| `tests/integration/*` (no emulator) | ⏭️ 10 skipped — honest skip |
+
+## Firestore security rules tests (`npm run test:rules`, emulator required)
+
+**8 passed / 0 failed** — executed against the Firebase Auth+Firestore emulators
+(`FIRESTORE_EMULATOR_HOST=127.0.0.1:8080`):
+
+1. ✅ Public reads published campaigns only; drafts denied
+2. ✅ Unauthenticated users cannot list orders
+3. ✅ Customer reads only own order; another customer denied
+4. ✅ Unauthenticated reads of product docs denied
+5. ✅ Staff reads inventory; inventory writes denied
+6. ✅ Self-role-grant denied (create + update)
+7. ✅ Cross-organization access denied (Org B owner vs Org A data)
+8. ✅ Customers cannot modify prices, payment status or inventory
+
+## Order transaction integration tests (`npm run test:integration`, emulator required)
+
+**10 passed / 0 failed** — executed against the Firestore emulator via the real
+service layer (`server/services/orders.ts`):
+
+1. ✅ Valid order creation with server-side price recalculation (1600 sen) and inventory decrement
+2. ✅ Invalid product / campaign rejection
+3. ✅ Closed-campaign rejection
+4. ✅ Server-side total recalculation verified
+5. ✅ Insufficient-stock rejection leaves inventory unchanged (atomicity)
+6. ✅ Idempotent checkout retry returns the same order, decrements stock once
+7. ✅ Concurrent checkout against limited stock — no oversell, loser properly rejected
+8. ✅ Cancellation releases stock once; duplicate cancellation rejected
+9. ✅ Duplicate payment verification rejected; collection before payment rejected
+10. ✅ Collection with valid credential succeeds; duplicates and wrong credentials rejected;
+    invalid fulfillment transitions rejected (pending→ready etc.)
+
+### Important environment finding
+
+Vitest's default jsdom environment patches `global.fetch`, which breaks firebase-admin's
+transaction conflict detection (concurrent transactions both commit — an oversell).
+Both emulator suites therefore run with `// @vitest-environment node`. With the node
+environment, Firestore transaction concurrency behaves correctly. This is documented in
+the test files and here.
+
+## Production build (`npm run build`)
+
+✅ `tsc -b` clean; Vite build succeeds (~190 kB JS gzip ~60 kB, ~18 kB CSS).
+No server-only credentials in the client bundle (Admin SDK lives exclusively under
+`server/` and `api/`, never imported by `src/`).
+
+## Live-cloud (real `campusflow-web` project) verification
+
+**NOT executed.** No live-cloud read/write, authentication or rules deployment has been
+tested against the real project — the project owner has not authorized live testing, and
+no service-account credentials are configured. Everything above is emulator-verified.
+Remaining live-cloud checklist:
+
+1. Enable Email/Password + Anonymous providers (console step, owner action).
+2. `firebase deploy --only firestore:rules` (owner action).
+3. Sign in via the deployed app; verify `/api/auth/context` returns memberships.
+4. Run `scripts/provision-owner.ts` against the live project with an authorized UID.
+5. Place one test order end-to-end.
