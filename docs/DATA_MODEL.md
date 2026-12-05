@@ -21,7 +21,7 @@
 | `collectionEvents` | `orderId`, `collectedBy`, `collectedAt` | Written transactionally with the collected status; duplicate collection rejected. |
 | `importSessions` | `organizationId`, `campaignId`, `status` (`parsing`/`review`/`approved`/`discarded`), `extractedLines[]` | Order Intelligence working documents. |
 | `auditEvents` | `organizationId`, `actorUserId`, `action`, `targetType`, `targetId`, `createdAt` | Append-only, trusted-API writes (write path lands with later-phase UI). |
-| `demoSessions` | `organizationId`, `judgeToken`, `expiresAt` | Isolated per-judge demo orgs (Phase 07). |
+| `trackingTokens` | `organizationId`, `orderId`, `createdAt` | Opaque token→order mapping for token-authorized tracking (Phase 03). Contains no customer data; client reads/writes denied. |
 
 ## Ordering & Lifecycle Rules
 

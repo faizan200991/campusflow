@@ -52,9 +52,40 @@ Last updated: Phase 02 completion (2026-12-05).
 - **Docs:** FIREBASE_SETUP, API_REFERENCE, PERMISSIONS_MATRIX, DATABASE_SEEDING,
   TEST_RESULTS + updates to AGENTS/README/ARCHITECTURE/DATA_MODEL/SECURITY
 
-## 🔧 Planned (later phases — NOT implemented)
+## ✅ Completed (Phase 03)
 
-- Phase 03: storefront, cart, atomic checkout UI (backend ready)
+- **Public catalog backend:** `GET /api/catalog` — sanitized published-campaign list
+  (search/university/category/limit filters, bounded), campaign-by-slugs resolution
+  (drafts/closed 404), products with live stock. No customer/payment/admin fields exposed.
+- **HomePage:** campaign discovery search + active campaign grid + tracking/admin access;
+  honest empty/error states (no fictional data substitution).
+- **CampaignsPage:** search, university + category filters, closing-date sorting,
+  show-closed toggle, responsive cards.
+- **ShopPage** (`/shop/:organizationSlug/:campaignSlug`): WhatsApp-shareable storefront
+  with org identity, deadline (MYT), collection info, product cards (sold-out states),
+  product dialog (variant select, quantity selector, validated customization, dynamic
+  estimated price), closed/not-open/sold-out handling, shareable direct URLs.
+- **Cart:** CartProvider with localStorage persistence, structural validation on restore,
+  quantity clamping, integer-sen totals, one-campaign-per-checkout restriction with
+  explicit replace-or-keep choice; CartDrawer in the public header with live item count.
+- **Checkout:** guest anonymous auth (reuse existing session safely), minimal data
+  (name + optional contact), validated form, stable idempotency key for retries of the
+  same attempt (rotated only for deliberate new attempts), conflict (stock/price-change)
+  messaging, cart preserved on failure and cleared only after backend confirmation.
+- **Order confirmation:** persisted-order-only success, copyable reference, items with
+  customizations, total, collection code shown once, tracking-link handoff.
+- **Order tracking** (`/order/:trackingToken`): token-authorized (reference alone never
+  grants access), fulfillment timeline, separate payment status, 20s polling of real
+  backend state, secure credential regeneration (SHA-256 rotation) for lost codes.
+- **Backend additions:** tracking-token index written atomically with the order;
+  plaintext credential returned once at creation (gap found & fixed: previously only the
+  hash was returned, which would have locked guests out of their collection code).
+- **Tests:** cart logic (7), public-catalog + checkout→tracking vertical e2e (4,
+  emulator-verified: catalog sanitization, draft/closed exclusion, customization
+  preservation, idempotent retry stock check, credential rotation, unauthorized tracking).
+  42 unit + 26 emulator tests passing; build succeeds.
+
+## 🔧 Planned (later phases — NOT implemented)
 - Phase 04: admin campaign/product/order/inventory/payment UI
 - Phase 05: fulfillment pipeline UI, QR collection desk, tracking page, analytics
 - Phase 06: ILMU Order Intelligence (live integration + fallback parser)

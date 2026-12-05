@@ -56,6 +56,23 @@ Both emulator suites therefore run with `// @vitest-environment node`. With the 
 environment, Firestore transaction concurrency behaves correctly. This is documented in
 the test files and here.
 
+## Phase 03 additions
+
+**Unit tests:** 42 passed / 22 skipped (`npm test`) — includes cart logic suite
+(merging, cross-campaign rejection, clamping, persistence validation, integer-sen totals)
+and updated route tests for the real storefront pages.
+
+**Storefront vertical e2e (`tests/integration/storefront.test.ts`, emulator):** 4 passed —
+- published-only catalog listing with sanitized fields (no orderCounter/credential hashes)
+- slug resolution; draft and closed campaigns rejected
+- products with live stock (sold-out surfaced)
+- full checkout → tracking → credential-rotation vertical with inventory verification,
+  idempotent-retry stock invariance, customization preservation, and unauthorized
+  tracking/regeneration rejection
+
+**Phase 02 suites re-run after Phase 03 changes:** 8/8 rules, 10/10 transactions still
+passing (26/26 with the storefront suite — 22 total file count includes skips).
+
 ## Production build (`npm run build`)
 
 ✅ `tsc -b` clean; Vite build succeeds (~190 kB JS gzip ~60 kB, ~18 kB CSS).

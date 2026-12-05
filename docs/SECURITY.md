@@ -27,8 +27,11 @@ Live-cloud verification pending owner authorization — see docs/TEST_RESULTS.md
 
 - Students order without creating email/password accounts; anonymous auth (Phase 03)
   or protected server-side access gates guest orders.
-- Order lookup uses an opaque, non-guessable `trackingToken` (≥20 chars random) —
-  **no public queries on customer data**; public list/search of orders is impossible by rules.
+- Order lookup uses an opaque, non-guessable `trackingToken` (≥20 chars random, timing-safe
+  comparison, indexed in client-unreadable `trackingTokens/{token}` docs) —
+  **no public queries on customer data**; a readable order reference never grants access.
+- Collection credentials are stored only as SHA-256 hashes; recovery rotates the hash via
+  a transaction and requires the tracking token (Phase 03).
 - Customer name/contact stored only inside org-scoped order documents.
 
 ## Order Integrity

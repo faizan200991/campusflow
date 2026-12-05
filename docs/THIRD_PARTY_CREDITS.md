@@ -37,6 +37,12 @@ and swaps rollup's loader for the WASM variant from `@rollup/wasm-node`. On
 unaffected machines the script is a no-op. This is a local tooling workaround only;
 it does not alter application behavior.
 
+## Phase 03 Notes
+
+- No new runtime dependencies were introduced in Phase 03; cart state uses React Context,
+  QR display uses a text representation of the collection code (real rasterization
+  planned with Phase 05 — no library added yet to keep dependencies minimal).
+
 ## Design References
 
 - Layout/UX conventions follow common enterprise ERP patterns (grouped sidebar,

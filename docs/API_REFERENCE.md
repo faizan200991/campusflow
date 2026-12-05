@@ -22,6 +22,23 @@ roles, prices and organization claims are never trusted.
 
 ## Endpoints
 
+### GET /api/catalog (Phase 03, public, no auth)
+Sanitized storefront reads. Rate limited (120/min/IP). Query parameters validated, responses bounded (≤50 campaigns, ≤100 products).
+
+| Query | Returns |
+|---|---|
+| (none) / `search` / `university` / `category` / `limit` | `{ campaigns: [...] }` — published only, sorted by soonest closing |
+| `organizationSlug` + `campaignSlug` | `{ campaign }` — published only; drafts/closed 404 |
+| `organizationSlug` + `campaignSlug` + `products=1` | `{ campaign, products }` — variants + live `availableQuantity` |
+
+Excluded from all responses: customer data, payments, admin fields (`orderCounter`, hashes), draft campaigns, private org data.
+
+### GET /api/orders/track/:trackingToken (Phase 03, token-authorized)
+Order tracking by the **secret tracking token** (≥20 chars). The readable reference never grants access. Rate limited (30/min/IP) against brute force. Returns sanitized order: reference, items, totals, payment/fulfillment status — no customer contact fields.
+
+### POST /api/orders/track/:trackingToken `{ "intent": "regenerate-credential" }`
+Secure collection-credential recovery for the token holder. Returns a NEW plaintext credential once; only its hash is stored. Rejected for collected/cancelled orders. (Phase 03)
+
 ### GET /api/health
 Unauthenticated liveness probe. → `{ ok: true, service: "campusflow-api", phase: "..." }`
 

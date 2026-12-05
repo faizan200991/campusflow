@@ -8,6 +8,16 @@ CampusFlow — Intelligent Campus Commerce & Operations. ILMUcode: Jom Bina Hack
 (YTL AI Labs). Full context: `docs/PROJECT_SPECIFICATION.md`; current state:
 `docs/IMPLEMENTATION_STATUS.md`.
 
+## Phase 03 Additions
+
+- Public catalog reads go through `server/services/public-catalog.ts` — never expose
+  drafts, customer data, payment info or admin fields; keep responses bounded.
+- Order access is tracking-token-based (timing-safe compare, `trackingTokens` index);
+  a readable reference NEVER grants access. Collection credentials: plaintext shown once,
+  only SHA-256 stored; recovery = hash rotation via `regenerateCollectionCredential`.
+- Cart restricts checkout to one campaign/organization; never mix org inventory.
+- Frontend pricing is display-only; the backend transaction is always authoritative.
+
 ## Phase 02 Additions
 
 - Roles are owner/manager/staff (customers are sessions without staff membership);
