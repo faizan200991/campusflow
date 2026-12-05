@@ -1,0 +1,42 @@
+# CampusFlow — Third-Party Credits
+
+All dependencies are permissively licensed. Versions are pinned in `package.json`.
+
+## Runtime Dependencies
+
+| Package | License | Use |
+|---|---|---|
+| react, react-dom | MIT | UI framework |
+| react-router-dom | MIT | Client routing |
+| zod | MIT | Validation schemas (shared client/server) |
+| react-hook-form | MIT | Form state (used from Phase 03) |
+| firebase | Apache-2.0 | Firebase client SDK (Auth, Firestore — wired in Phase 02) |
+| lucide-react | ISC | Icon set |
+
+## Development Dependencies
+
+| Package | License | Use |
+|---|---|---|
+| vite, @vitejs/plugin-react | MIT | Build tooling |
+| typescript, typescript-eslint | Apache-2.0 / MIT | Type checking & lint rules |
+| eslint, @eslint/js, globals, eslint-plugin-react-hooks, eslint-plugin-react-refresh | MIT | Linting |
+| tailwindcss, postcss, autoprefixer | MIT | Styling pipeline |
+| vitest, jsdom, @testing-library/react, @testing-library/dom | MIT | Unit/render testing |
+| @types/react, @types/react-dom, @types/node | MIT | Type definitions |
+| @rollup/wasm-node | MIT | WASM fallback for environments where the rollup native binary is blocked (see below) |
+
+## Special Note — Rollup WASM Fallback
+
+On some Windows machines, an Application Control policy blocks loading
+`rollup.win32-x64-msvc.node` (`ERR_DLOPEN_FAILED`), which breaks Vite/Vitest.
+`scripts/patch-rollup-wasm.mjs` (run automatically via `postinstall`) detects this
+and swaps rollup's loader for the WASM variant from `@rollup/wasm-node`. On
+unaffected machines the script is a no-op. This is a local tooling workaround only;
+it does not alter application behavior.
+
+## Design References
+
+- Layout/UX conventions follow common enterprise ERP patterns (grouped sidebar,
+  breadcrumbs, data tables) and shadcn/ui component API conventions
+  (https://ui.shadcn.com) — no ERP codebase was copied into this repository.
+- Icons: Lucide (https://lucide.dev).

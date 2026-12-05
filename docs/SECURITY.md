@@ -1,0 +1,47 @@
+# CampusFlow — Security
+
+## Principles
+
+1. **Least privilege.** Firestore security rules default-deny; nothing is publicly
+   readable or writable unless explicitly required (Phase 02 replaces the Phase 01
+   baseline `allow read, write: if false` rules).
+2. **Server-side trust boundary.** All privileged operations (payment verification,
+   reference numbering, ILMU API calls, Admin SDK writes, audit events) execute in
+   Vercel serverless functions.
+3. **Secrets never reach the browser.** `ILMU_API_KEY` and Firebase Admin
+   credentials are server-only env vars (no `VITE_` prefix). The Firebase client
+   config is public-by-design and protected by rules, not obscurity.
+4. **No secret material in Git.** `.env`, `.env.local`, `*.pem`, service account
+   JSON files, `secrets/` are all `.gitignore`d; only `.env.example` (placeholders) is tracked.
+
+## Multi-Tenant Isolation
+
+- Every business document carries `organizationId`.
+- Firestore rules will authorize via `organizations/{orgId}/memberships/{userId}` role checks.
+- Role ladder: `owner` > `admin` > `treasurer` > `volunteer` (see `shared/types/domain.ts`).
+
+## Customer Privacy & Guest Ordering
+
+- Students order without creating email/password accounts; anonymous auth (Phase 03)
+  or protected server-side access gates guest orders.
+- Order lookup uses an opaque, non-guessable `trackingToken` (≥20 chars random) —
+  **no public queries on customer data**; public list/search of orders is impossible by rules.
+- Customer name/contact stored only inside org-scoped order documents.
+
+## Order Integrity
+
+- Unique internal ID (Firestore auto-ID) + unique human-readable `reference`,
+  both generated inside the creation transaction to prevent duplicate numbering.
+- Stock reservation, cancellation and restock are atomic Firestore transactions.
+- Duplicate collection blocked via `collectionRecords` + status transition checks.
+
+## Threat Considerations (Phase 02+ checklist)
+
+- Abuse of guest checkout: rate-limit `/api/checkout` per IP + anonymous UID.
+- Payment proof spoofing: manual verification by treasurer role; no auto-approval.
+- Demo leakage: demo sessions use isolated orgs, expire, and are clearly labeled.
+- IDOR: all `/api/*` order endpoints validate the caller's membership or token.
+
+## Reporting
+
+Security issues found during the hackathon should be reported to the team directly.
