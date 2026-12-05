@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ShoppingCart, ShieldCheck, Copy, Check } from 'lucide-react'
+import { CollectionQRCode } from './CollectionQRCode'
 import { useCart } from './CartProvider'
 import { submitCheckout } from './storefront-api'
 import { getFirebaseAuth, isFirebaseConfigured } from '@/lib/firebase/client'
@@ -261,12 +262,11 @@ export function OrderConfirmationView({ result }: { result: CheckoutResult }) {
           <span>{formatRM(result.totalSen)}</span>
         </div>
 
-        <div className="mt-4 rounded-md border border-brand-200 bg-brand-50 p-4">
-          <p className="text-sm font-medium text-brand-900">Collection code</p>
-          <p className="mt-1 font-mono text-lg tracking-widest text-brand-900">{result.collectionCredential}</p>
-          <p className="mt-1 text-xs text-brand-800/80">
-            Show this code when collecting your order. Save it — you can also retrieve it later
-            from the tracking page (keep your tracking link).
+        <div className="mt-4">
+          <CollectionQRCode credential={result.collectionCredential} />
+          <p className="mt-2 text-xs text-slate-500">
+            Save your code — you can also retrieve it later from the tracking page (keep your
+            tracking link). Do not share your tracking link publicly.
           </p>
         </div>
 

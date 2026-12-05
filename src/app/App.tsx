@@ -11,6 +11,11 @@ import { CampaignsPage } from '@/features/storefront/CampaignsPage'
 import { ShopPage } from '@/features/storefront/ShopPage'
 import { CheckoutPage, OrderConfirmationView, type CheckoutResult } from '@/features/storefront/CheckoutPage'
 import { OrderTrackingPage } from '@/features/storefront/OrderTrackingPage'
+import { OverviewPage } from '@/features/admin/OverviewPage'
+import { AdminCampaignsPage } from '@/features/admin/AdminCampaignsPage'
+import { AdminProductsPage } from '@/features/admin/AdminProductsPage'
+import { AdminOrdersPage } from '@/features/admin/AdminOrdersPage'
+import { AdminPaymentsPage, AdminSettingsPage } from '@/features/admin/AdminOpsPages'
 
 /**
  * Route map. Admin pages remain Phase 01/02 placeholders; the public
@@ -55,17 +60,17 @@ export default function App() {
         }
       >
         <Route index element={<Navigate to="/admin/overview" replace />} />
-        <Route path="overview" element={<PlaceholderPage route={routes.adminOverview} />} />
-        <Route path="campaigns" element={<PlaceholderPage route={routes.adminCampaigns} />} />
-        <Route path="products" element={<PlaceholderPage route={routes.adminProducts} />} />
-        <Route path="orders" element={<PlaceholderPage route={routes.adminOrders} />} />
-        <Route path="inventory" element={<PlaceholderPage route={routes.adminInventory} />} />
-        <Route path="payments" element={<PlaceholderPage route={routes.adminPayments} />} />
+        <Route path="overview" element={<OverviewPage />} />
+        <Route path="campaigns" element={<AdminCampaignsPage />} />
+        <Route path="products" element={<AdminProductsPage />} />
+        <Route path="orders" element={<AdminOrdersPage />} />
+        <Route path="inventory" element={<AdminProductsPage inventoryMode />} />
+        <Route path="payments" element={<AdminPaymentsPage />} />
         <Route path="fulfillment" element={<PlaceholderPage route={routes.adminFulfillment} />} />
         <Route path="collection" element={<PlaceholderPage route={routes.adminCollection} />} />
         <Route path="intelligence" element={<PlaceholderPage route={routes.adminIntelligence} />} />
         <Route path="analytics" element={<PlaceholderPage route={routes.adminAnalytics} />} />
-        <Route path="settings" element={<PlaceholderPage route={routes.adminSettings} />} />
+        <Route path="settings" element={<AdminSettingsPage />} />
       </Route>
 
       <Route path="/demo" element={<PlaceholderPage route={routes.demoHome} />} />

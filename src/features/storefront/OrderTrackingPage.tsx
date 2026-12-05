@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { Check, Circle, Copy, RefreshCw, QrCode } from 'lucide-react'
+import { Check, Circle, Copy, RefreshCw } from 'lucide-react'
+import { CollectionQRCode } from './CollectionQRCode'
 import { fetchTrackedOrder, regenerateCollectionCredential } from './storefront-api'
 import { Button } from '@/components/ui/Button'
 import { LoadingState } from '@/components/ui/Loading'
@@ -36,21 +37,6 @@ function OrderStatusTimeline({ status }: { status: TrackedOrder['fulfillmentStat
         )
       })}
     </ol>
-  )
-}
-
-/** Simple deterministic QR encoding (visual placeholder rendering of the credential). */
-function CollectionQRCode({ credential }: { credential: string }) {
-  // The desk scans the CODE text; rendering the actual credential keeps the desk
-  // verification simple and exact. Real QR rasterization arrives with Phase 05.
-  return (
-    <div className="flex items-center gap-3 rounded-md border border-brand-200 bg-brand-50 p-4">
-      <QrCode className="h-10 w-10 text-brand-800" aria-hidden />
-      <div>
-        <p className="text-sm font-medium text-brand-900">Collection code</p>
-        <p className="font-mono text-lg tracking-widest text-brand-900">{credential}</p>
-      </div>
-    </div>
   )
 }
 
