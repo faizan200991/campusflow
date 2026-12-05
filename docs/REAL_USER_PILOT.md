@@ -3,6 +3,34 @@
 > This document proposes a testing procedure and consent requirements. **No pilot has
 > been run yet**; no adoption or satisfaction numbers exist anywhere in this repository.
 
+## Club administrator onboarding (concise)
+
+1. Send us the administrator's email — we create the Auth account and provision the
+   organization with the owner role (`scripts/provision-owner.ts`).
+2. The administrator signs in at `/login`, sets the organization profile in Settings.
+3. Campaigns → New campaign (title, slug, deadline, collection info) → add products
+   with variants, prices and stock → Publish.
+4. Copy the public link (or Share → WhatsApp) and post it in the club group.
+5. Orders appear live in Orders; verify payments there; Fulfillment aggregates
+   quantities for packing; Collection verifies codes at handover; Analytics tracks it all.
+
+## Pilot measurement template (fill with REAL recorded values only)
+
+| Item | Value (record during pilot) |
+|---|---|
+| Club / university | |
+| Previous ordering method (WhatsApp/Forms/…) | |
+| Campaign duration | |
+| Genuine orders received | |
+| Total items ordered | |
+| Manual consolidation time before (minutes) | |
+| Time using CampusFlow (minutes) | |
+| Missing/incorrect orders observed | |
+| Stock mismatches or checkout conflicts | |
+| Administrator feedback (quotes with consent) | |
+| Buyer feedback (quotes with consent) | |
+| Limitations encountered | |
+
 ## Goal
 
 Validate that one real club can publish a campaign and collect real orders through

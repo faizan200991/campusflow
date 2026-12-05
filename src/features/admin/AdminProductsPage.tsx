@@ -71,6 +71,13 @@ export function AdminProductsPage({ inventoryMode = false }: { inventoryMode?: b
   })
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [editTarget, setEditTarget] = useState<InventoryProduct | null>(null)
+  const [editForm, setEditForm] = useState({
+    name: '', description: '', customizable: false, active: true,
+    variants: [{ name: '', price: '' }],
+  })
+  const [editError, setEditError] = useState<string | null>(null)
+  const [editSaving, setEditSaving] = useState(false)
 
   const load = useCallback(() => {
     if (!organizationId) return
@@ -131,6 +138,59 @@ export function AdminProductsPage({ inventoryMode = false }: { inventoryMode?: b
       setFormError(err instanceof AdminApiError ? err.message : 'Create failed.')
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  const openEdit = (product: InventoryProduct) => {
+    setEditTarget(product)
+    setEditForm({
+      name: product.name,
+      description: product.description ?? '',
+      customizable: product.customizable,
+      active: (product as InventoryProduct & { active?: boolean }).active ?? true,
+      variants: product.variants.map((variant) => ({
+        name: variant.name,
+        price: (variant.priceSen / 100).toFixed(2),
+      })),
+    })
+    setEditError(null)
+  }
+
+  const handleEditSave = async () => {
+    if (!organizationId || !editTarget) return
+    setEditError(null)
+    const parsedVariants = editForm.variants.map((variant) => {
+      const priceSen = parseRinggitToSen(variant.price)
+      return { name: variant.name.trim(), priceSen }
+    })
+    if (!editForm.name.trim()) { setEditError('Product name is required.'); return }
+    if (parsedVariants.some((v) => v.priceSen === null)) { setEditError('Every variant needs a valid price (e.g. 5.50).'); return }
+    if (new Set(parsedVariants.map((v) => v.name.toLowerCase())).size !== parsedVariants.length) {
+      setEditError('Variant names must be unique.')
+      return
+    }
+    setEditSaving(true)
+    try {
+      await adminPost('/admin/edit', {
+        intent: 'product',
+        organizationId,
+        productId: editTarget.id,
+        name: editForm.name.trim(),
+        description: editForm.description.trim(),
+        customizable: editForm.customizable,
+        active: editForm.active,
+        variants: parsedVariants.map((v, index) => ({
+          id: editTarget.variants[index]?.id ?? `v_${index}`,
+          name: v.name,
+          priceSen: v.priceSen as number,
+        })),
+      }, z.object({ updated: z.boolean() }))
+      setEditTarget(null)
+      load()
+    } catch (err) {
+      setEditError(err instanceof AdminApiError ? err.message : 'Save failed.')
+    } finally {
+      setEditSaving(false)
     }
   }
 
@@ -227,12 +287,18 @@ export function AdminProductsPage({ inventoryMode = false }: { inventoryMode?: b
         <div className="space-y-4">
           {filtered.map((product) => (
             <section key={product.id} className="rounded-lg border border-slate-200 bg-white shadow-card">
-              <div className="border-b border-slate-100 px-5 py-3">
-                <h2 className="font-semibold text-slate-900">{product.name}</h2>
-                {product.description && <p className="text-xs text-slate-500">{product.description}</p>}
-                <div className="mt-1 flex gap-2">
-                  {product.customizable && <StatusBadge tone="info">Customizable</StatusBadge>}
+              <div className="border-b border-slate-100 flex items-start justify-between gap-3 px-5 py-3">
+                <div>
+                  <h2 className="font-semibold text-slate-900">{product.name}</h2>
+                  {product.description && <p className="text-xs text-slate-500">{product.description}</p>}
+                  <div className="mt-1 flex gap-2">
+                    {product.customizable && <StatusBadge tone="info">Customizable</StatusBadge>}
+                    {(product as InventoryProduct & { active?: boolean }).active === false && (
+                      <StatusBadge tone="neutral">Inactive — hidden from storefront</StatusBadge>
+                    )}
+                  </div>
                 </div>
+                <Button size="sm" variant="outline" onClick={() => openEdit(product)}>Edit</Button>
               </div>
               <table className="w-full text-left text-sm">
                 <thead>
@@ -323,6 +389,66 @@ export function AdminProductsPage({ inventoryMode = false }: { inventoryMode?: b
             </div>
           </div>
           <FieldError>{formError}</FieldError>
+        </div>
+      </Dialog>
+
+      {/* Edit product */}
+      <Dialog
+        open={Boolean(editTarget)}
+        onClose={() => setEditTarget(null)}
+        title="Edit product"
+        description="Historical orders keep their original prices — edits apply to future orders only."
+        footer={
+          <div className="flex w-full justify-end gap-2">
+            <Button variant="outline" onClick={() => setEditTarget(null)}>Cancel</Button>
+            <Button onClick={handleEditSave} loading={editSaving}>Save changes</Button>
+          </div>
+        }
+      >
+        <div className="space-y-3">
+          <div>
+            <Label htmlFor="pe-name">Name</Label>
+            <Input id="pe-name" value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} maxLength={160} />
+          </div>
+          <div>
+            <Label htmlFor="pe-desc">Description</Label>
+            <Input id="pe-desc" value={editForm.description} onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} maxLength={2000} />
+          </div>
+          <label className="flex items-center gap-2 text-sm text-slate-700">
+            <input type="checkbox" checked={editForm.customizable} onChange={(e) => setEditForm({ ...editForm, customizable: e.target.checked })} className="h-4 w-4 rounded border-slate-300" />
+            Allow custom requests
+          </label>
+          <label className="flex items-center gap-2 text-sm text-slate-700">
+            <input type="checkbox" checked={editForm.active} onChange={(e) => setEditForm({ ...editForm, active: e.target.checked })} className="h-4 w-4 rounded border-slate-300" />
+            Active (visible on the storefront)
+          </label>
+          <div className="space-y-2">
+            <Label>Variants &amp; prices</Label>
+            {editForm.variants.map((variant, index) => (
+              <div key={index} className="flex gap-2">
+                <Input
+                  aria-label={`Variant ${index + 1} name`}
+                  value={variant.name}
+                  onChange={(e) => setEditForm({
+                    ...editForm,
+                    variants: editForm.variants.map((v, i) => (i === index ? { ...v, name: e.target.value } : v)),
+                  })}
+                  className="flex-1"
+                />
+                <Input
+                  aria-label={`Variant ${index + 1} price (MYR)`}
+                  value={variant.price}
+                  inputMode="decimal"
+                  onChange={(e) => setEditForm({
+                    ...editForm,
+                    variants: editForm.variants.map((v, i) => (i === index ? { ...v, price: e.target.value } : v)),
+                  })}
+                  className="w-24"
+                />
+              </div>
+            ))}
+          </div>
+          <FieldError>{editError}</FieldError>
         </div>
       </Dialog>
 

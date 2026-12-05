@@ -5,8 +5,8 @@ import {
   requirePermission,
   sendSuccess,
   readJsonBody,
-} from '../../server/lib/api/middleware'
-import { adjustInventory } from '../../server/services/admin'
+} from '../lib/api/middleware'
+import { adjustInventory } from '../services/admin'
 import { z } from 'zod'
 
 /**

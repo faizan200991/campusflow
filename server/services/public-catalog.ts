@@ -220,8 +220,10 @@ export async function getPublicProducts(
       name?: string
       description?: string | null
       customizable?: boolean
+      active?: boolean
       variants?: Array<{ id: string; name: string; priceSen: number }>
     }
+    if (data.active === false) continue // deactivated products are hidden
     const variants = (data.variants ?? []).map((variant) => {
       variantIds.push(variant.id)
       return {

@@ -6,7 +6,9 @@
  * (checkout, payment verification, ILMU proxy) arrive in later phases.
  */
 
-export default function handler(_req: unknown, res: { status: (code: number) => { json: (body: unknown) => void } }) {
+import type { VercelRequest, VercelResponse } from '@vercel/node'
+
+export default async function handler(_req: VercelRequest, res: VercelResponse): Promise<void> {
   res.status(200).json({
     ok: true,
     service: 'campusflow-api',

@@ -6,8 +6,8 @@ import {
   sendSuccess,
   checkRateLimit,
   clientKey,
-} from '../../server/lib/api/middleware'
-import { createCampaign, setCampaignStatus } from '../../server/services/catalog'
+} from '../lib/api/middleware'
+import { createCampaign, setCampaignStatus } from '../services/catalog'
 import { createCampaignRequestSchema, campaignActionRequestSchema } from '@shared/schemas/api'
 
 /**

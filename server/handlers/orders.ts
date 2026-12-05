@@ -7,14 +7,14 @@ import {
   checkRateLimit,
   clientKey,
   errors,
-} from '../../server/lib/api/middleware'
+} from '../lib/api/middleware'
 import {
   createOrder,
   cancelOrder,
   verifyPayment,
   confirmCollection,
   updateFulfillmentStatus,
-} from '../../server/services/orders'
+} from '../services/orders'
 import {
   createOrderRequestSchema,
   cancelOrderRequestSchema,

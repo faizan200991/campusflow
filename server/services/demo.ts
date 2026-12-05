@@ -39,9 +39,12 @@ function demoId(): string {
 }
 
 /**
- * Provision one isolated demo workspace. Uses the emulator's Auth when
- * available; against a live project it requires explicit configuration and
- * will refuse unless DEMO_ALLOW_LIVE_PROVISIONING=true.
+ * Provision one isolated demo workspace.
+ *
+ * Works on the emulator AND on a live Firebase project (the judge sandbox is a
+ * supported production feature). Sessions expire via `expiresAt` enforced
+ * server-side on every resume; cleanup removes the demo org and auth user.
+ * Bounded by middleware rate limiting + the active-session cap in the handler.
  */
 export async function provisionDemoSession(env: NodeJS.ProcessEnv = process.env): Promise<DemoProvisionResult> {
   const { auth, firestore } = getAdminContext(env)

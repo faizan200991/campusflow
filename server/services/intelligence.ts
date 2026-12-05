@@ -293,8 +293,66 @@ async function extractWithIlmu(messages: string, catalogue: ExtractionInput['cat
 
 // ── Orchestration ───────────────────────────────────────────────────────────
 
-export async function extractOrders(input: ExtractionInput, env: NodeJS.ProcessEnv = process.env): Promise<ExtractionResult> {
+// ── Usage controls (Phase 09) ──────────────────────────────────────────────
+
+/** Live ILMU extractions allowed per demo session (cost control). */
+const DEMO_LIVE_EXTRACTION_LIMIT = 3
+
+/**
+ * Persistent per-scope extraction counter in Firestore (works across
+ * serverless instances; in-memory middleware limits are per-instance only).
+ * scope: `org:{organizationId}` for real admins, `demo:{sessionId}` for judges.
+ */
+async function consumeLiveExtractionQuota(
+  scope: string,
+  limit: number,
+): Promise<{ allowed: boolean; used: number }> {
+  const { firestore } = getAdminContext()
+  const ref = firestore.doc(`aiUsageCounters/${scope}`)
+  return firestore.runTransaction(async (tx) => {
+    const snapshot = await tx.get(ref)
+    const used = (snapshot.data() as { count?: number } | undefined)?.count ?? 0
+    if (used >= limit) return { allowed: false, used }
+    tx.set(ref, { count: used + 1, updatedAt: Date.now() }, { merge: true })
+    return { allowed: true, used: used + 1 }
+  })
+}
+
+export interface ExtractionContext {
+  /** Demo sessions have a hard live-inference quota + can be disabled entirely. */
+  isDemoSession?: boolean
+  demoSessionId?: string
+}
+
+export async function extractOrders(
+  input: ExtractionInput,
+  env: NodeJS.ProcessEnv = process.env,
+  context: ExtractionContext = {},
+): Promise<ExtractionResult> {
   const apiKey = env.ILMU_API_KEY
+  const liveDisabledForDemos = env.DEMO_DISABLE_LIVE_AI === 'true'
+
+  // Persistent quota enforcement for demo sessions (server-side, cross-instance).
+  if (context.isDemoSession) {
+    if (liveDisabledForDemos) {
+      const fallback = parseWithFallback(input)
+      return {
+        ...fallback,
+        notice: 'Live AI inference is disabled for public demo sessions — extracted with the clearly labeled local parser.',
+      }
+    }
+    if (context.demoSessionId) {
+      const quota = await consumeLiveExtractionQuota(`demo:${context.demoSessionId}`, DEMO_LIVE_EXTRACTION_LIMIT)
+      if (!quota.allowed) {
+        const fallback = parseWithFallback(input)
+        return {
+          ...fallback,
+          notice: `Live AI extraction limit reached for this demo session (${DEMO_LIVE_EXTRACTION_LIMIT}); using the clearly labeled local parser.`,
+        }
+      }
+    }
+  }
+
   if (!apiKey || !env.ILMU_API_BASE_URL) {
     return parseWithFallback(input)
   }

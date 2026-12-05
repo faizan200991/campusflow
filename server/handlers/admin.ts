@@ -5,8 +5,8 @@ import {
   requirePermission,
   sendSuccess,
   errors,
-} from '../../server/lib/api/middleware'
-import { listOrders, getOverviewStats } from '../../server/services/admin'
+} from '../lib/api/middleware'
+import { listOrders, getOverviewStats } from '../services/admin'
 import { z } from 'zod'
 
 /**

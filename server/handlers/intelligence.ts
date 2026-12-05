@@ -8,9 +8,9 @@ import {
   readJsonBody,
   checkRateLimit,
   clientKey,
-} from '../../server/lib/api/middleware'
-import { getAdminContext } from '../../server/lib/firebase/admin'
-import { extractOrders } from '../../server/services/intelligence'
+} from '../lib/api/middleware'
+import { getAdminContext } from '../lib/firebase/admin'
+import { extractOrders } from '../services/intelligence'
 
 const MAX_INPUT_CHARS = 20_000
 
@@ -54,7 +54,17 @@ export default withApi(async (req, res, reqId) => {
     }
   })
 
-  const result = await extractOrders({ messages: body.messages, catalogue })
+  // Demo-session context: the campaign's organization belongs to a demo org.
+  const orgSnap = await firestore.doc(`organizations/${body.organizationId}`).get()
+  const orgData = orgSnap.data() as { isDemo?: boolean; demoSessionId?: string } | undefined
+  const result = await extractOrders(
+    { messages: body.messages, catalogue },
+    process.env,
+    {
+      isDemoSession: Boolean(orgData?.isDemo),
+      demoSessionId: orgData?.demoSessionId,
+    },
+  )
   // Persist an import session (no raw messages — only extraction metadata).
   const sessionRef = firestore.collection(`organizations/${body.organizationId}/importSessions`).doc()
   await sessionRef.set({

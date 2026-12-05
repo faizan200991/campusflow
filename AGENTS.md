@@ -8,6 +8,17 @@ CampusFlow — Intelligent Campus Commerce & Operations. ILMUcode: Jom Bina Hack
 (YTL AI Labs). Full context: `docs/PROJECT_SPECIFICATION.md`; current state:
 `docs/IMPLEMENTATION_STATUS.md`.
 
+## Phase 09 Additions
+
+- ALL /api/* endpoints route through `api/gateway.ts` (single Vercel function; the
+  15 legacy per-route files were moved to `server/handlers/`). To add an endpoint:
+  create the handler in `server/handlers/`, import + register it in the gateway's
+  route table, and add it to dev-server via the gateway (it routes automatically).
+- Demo sessions: live ILMU quota is a persistent Firestore counter
+  (`aiUsageCounters/demo:{sessionId}`, max 3) — never rely on in-memory limits alone.
+  `DEMO_DISABLE_LIVE_AI=true` forces the labeled fallback for demos.
+- `.npmrc` (legacy-peer-deps=true) is committed — `npm ci` must be reproducible.
+
 ## Phase 07+08 Additions
 
 - Demo organizations are `demo-org-*` prefixed with `isDemo: true`; demo admins have no

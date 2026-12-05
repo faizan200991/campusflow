@@ -138,6 +138,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // ── aiUsageCounters: server-side AI quota tracking, never client-visible ──
+    match /aiUsageCounters/{scope} {
+      allow read, write: if false;
+    }
+
     // ── Default deny for everything else ───────────────────────────────────
     match /{document=**} {
       allow read, write: if false;

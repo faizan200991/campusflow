@@ -6,8 +6,8 @@ import {
   clientKey,
   readJsonBody,
   errors,
-} from '../../server/lib/api/middleware'
-import { getOrderByTrackingToken, regenerateCollectionCredential } from '../../server/services/tracking'
+} from '../lib/api/middleware'
+import { getOrderByTrackingToken, regenerateCollectionCredential } from '../services/tracking'
 import { z } from 'zod'
 
 /**

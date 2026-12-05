@@ -8,8 +8,8 @@ import {
   readJsonBody,
   checkRateLimit,
   clientKey,
-} from '../../server/lib/api/middleware'
-import { importApprovedRows } from '../../server/services/import'
+} from '../lib/api/middleware'
+import { importApprovedRows } from '../services/import'
 
 /**
  * POST /api/intelligence/import — import approved extraction rows.

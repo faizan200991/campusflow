@@ -6,8 +6,8 @@ import {
   sendSuccess,
   checkRateLimit,
   clientKey,
-} from '../../server/lib/api/middleware'
-import { createProduct, updateProductAvailability } from '../../server/services/catalog'
+} from '../lib/api/middleware'
+import { createProduct, updateProductAvailability } from '../services/catalog'
 import { createProductRequestSchema } from '@shared/schemas/api'
 import { z } from 'zod'
 

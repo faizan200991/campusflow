@@ -80,6 +80,26 @@ npx tsx --tsconfig tsconfig.app.json scripts/provision-owner.ts -- \
 - `postinstall` applies the Rollup WASM patch **only** when the native binary fails to
   load (some Windows machines); on Linux/Vercel it is a verified no-op.
 
+## Railway backup configuration
+
+A complete Railway setup is committed:
+
+- `railway.json` — build (`npm ci && npm run build`) and start (`node railway-server.mjs`) commands
+- `railway-server.mjs` — serves the built SPA from `dist/` **and** mounts the same API
+  gateway (`server/handlers/*` via `api/gateway.ts` logic) on one Node process with
+  SPA fallback, HTTPS (Railway terminates TLS), and the same environment variables.
+
+Railway deployment steps:
+1. Push to GitHub; create a Railway project from the repo.
+2. Add the same environment variables as Vercel (see §2).
+3. Add a Firebase authorized domain for the Railway domain.
+4. Deploy — one service serves everything; no separate API project needed.
+
+Function count note: Vercel Hobby caps directly deployed functions at 12; CampusFlow
+deploys exactly **one** (`api/gateway.ts` routes all 16 endpoint patterns), so the
+Hobby plan is sufficient. Verified against the repository (previously 15 functions —
+consolidated in Phase 09).
+
 ## Known deployment caveats
 
 - `npm install` locally on Windows may need `--legacy-peer-deps` for dev-tooling

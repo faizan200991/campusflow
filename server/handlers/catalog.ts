@@ -1,5 +1,5 @@
-import { withApi, assertMethod, sendSuccess, checkRateLimit, clientKey, } from '../../server/lib/api/middleware'
-import { listCampaigns, getCampaignBySlugs, getPublicProducts } from '../../server/services/public-catalog'
+import { withApi, assertMethod, sendSuccess, checkRateLimit, clientKey, } from '../lib/api/middleware'
+import { listCampaigns, getCampaignBySlugs, getPublicProducts } from '../services/public-catalog'
 import { z } from 'zod'
 
 /**

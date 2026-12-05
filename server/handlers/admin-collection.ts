@@ -8,8 +8,8 @@ import {
   readJsonBody,
   checkRateLimit,
   clientKey,
-} from '../../server/lib/api/middleware'
-import { previewByCollectionCode, confirmCollectionByCode, listCollectionHistory } from '../../server/services/collection-desk'
+} from '../lib/api/middleware'
+import { previewByCollectionCode, confirmCollectionByCode, listCollectionHistory } from '../services/collection-desk'
 
 /**
  * POST /api/admin/collection  { intent: 'preview' | 'confirm', organizationId, code }

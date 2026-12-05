@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
-import { adminGet } from './admin-api'
+import { adminGet, adminPost } from './admin-api'
 import { adminOrdersResponseSchema, adminCampaignShape } from './admin-schemas'
 import { useOrganizationSession } from '@/features/auth/useOrganizationSession'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { LoadingState } from '@/components/ui/Loading'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import { StatusBadge } from '@/components/ui/StatusBadge'
+import { Input, Label, FieldError } from '@/components/ui/Field'
+import { Button } from '@/components/ui/Button'
 import { formatRM } from '@shared/utils/money'
 import { z } from 'zod'
 
@@ -102,22 +104,68 @@ export function AdminPaymentsPage() {
   )
 }
 
-/** Basic settings: organization info (read-only this phase) + session info. */
+/** Settings: persistent organization profile editing + session info. */
 export function AdminSettingsPage() {
   const { activeOrganization, memberships, signOutUser } = useOrganizationSession()
-  const [loading] = useState(false)
-  if (loading) return <LoadingState />
+  const organizationId = activeOrganization?.organizationId
+  const [name, setName] = useState(activeOrganization?.organizationName ?? '')
+  const [university, setUniversity] = useState(activeOrganization?.university ?? '')
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const handleSave = async () => {
+    if (!organizationId) return
+    setSaving(true)
+    setSaved(false)
+    setError(null)
+    try {
+      await adminPost('/admin/edit', {
+        intent: 'organization',
+        organizationId,
+        name: name.trim(),
+        university: university.trim(),
+      }, z.object({ updated: z.boolean() }))
+      setSaved(true)
+      setTimeout(() => setSaved(false), 3000)
+      window.location.reload() // refresh org context
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Save failed — owners only.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const canManage = activeOrganization?.role === 'owner'
+
   return (
     <div className="max-w-2xl">
-      <PageHeader title="Settings" description="Organization context and account." />
+      <PageHeader title="Settings" description="Organization profile and account. Profile changes require the owner role." />
       <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-card">
-        <h2 className="text-sm font-semibold text-slate-900">Organization</h2>
-        <dl className="mt-3 space-y-2 text-sm">
-          <div className="flex justify-between"><dt className="text-slate-500">Name</dt><dd className="font-medium text-slate-900">{activeOrganization?.organizationName ?? '—'}</dd></div>
-          <div className="flex justify-between"><dt className="text-slate-500">University</dt><dd className="text-slate-700">{activeOrganization?.university ?? '—'}</dd></div>
-          <div className="flex justify-between"><dt className="text-slate-500">Your role</dt><dd><StatusBadge tone="info">{activeOrganization?.role ?? '—'}</StatusBadge></dd></div>
-          <div className="flex justify-between"><dt className="text-slate-500">Storefront slug</dt><dd className="font-mono text-xs text-slate-600">/shop/{activeOrganization?.organizationSlug}/…</dd></div>
-        </dl>
+        <h2 className="text-sm font-semibold text-slate-900">Organization profile</h2>
+        <div className="mt-3 space-y-3">
+          <div>
+            <Label htmlFor="org-name">Display name</Label>
+            <Input id="org-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} disabled={!canManage} />
+          </div>
+          <div>
+            <Label htmlFor="org-university">University</Label>
+            <Input id="org-university" value={university} onChange={(e) => setUniversity(e.target.value)} maxLength={160} disabled={!canManage} />
+          </div>
+          <div className="flex items-center gap-3">
+            {canManage ? (
+              <Button size="sm" onClick={handleSave} loading={saving}>Save profile</Button>
+            ) : (
+              <p className="text-xs text-slate-500">Only owners can edit the organization profile.</p>
+            )}
+            {saved && <span className="text-sm font-medium text-emerald-700">Saved.</span>}
+          </div>
+          <FieldError>{error}</FieldError>
+          <div className="border-t border-slate-100 pt-3 text-sm text-slate-600">
+            <p>Your role: <StatusBadge tone="info">{activeOrganization?.role ?? '—'}</StatusBadge></p>
+            <p className="mt-1 font-mono text-xs text-slate-400">/shop/{activeOrganization?.organizationSlug}/…</p>
+          </div>
+        </div>
       </section>
       <section className="mt-4 rounded-lg border border-slate-200 bg-white p-5 shadow-card">
         <h2 className="text-sm font-semibold text-slate-900">Your memberships ({memberships.length})</h2>

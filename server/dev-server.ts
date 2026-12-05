@@ -23,33 +23,29 @@ interface RouteEntry {
 }
 
 const routes: RouteEntry[] = [
-  { pattern: /^\/api\/health$/, modulePath: '../api/health.ts' },
-  { pattern: /^\/api\/auth\/context$/, modulePath: '../api/auth/context.ts' },
-  { pattern: /^\/api\/catalog\/?$/, modulePath: '../api/catalog/index.ts' },
-  { pattern: /^\/api\/admin\/?$/, modulePath: '../api/admin/index.ts' },
-  { pattern: /^\/api\/admin\/catalog\/?$/, modulePath: '../api/admin/catalog.ts' },
-  { pattern: /^\/api\/admin\/fulfillment\/?$/, modulePath: '../api/admin/fulfillment.ts' },
-  { pattern: /^\/api\/admin\/collection\/?$/, modulePath: '../api/admin/collection.ts' },
-  { pattern: /^\/api\/demo\/?$/, modulePath: '../api/demo/index.ts' },
-  { pattern: /^\/api\/intelligence\/?$/, modulePath: '../api/intelligence/index.ts' },
-  { pattern: /^\/api\/intelligence\/import\/?$/, modulePath: '../api/intelligence/import.ts' },
-  { pattern: /^\/api\/admin\/inventory-adjust$/, modulePath: '../api/admin/inventory-adjust.ts' },
-  { pattern: /^\/api\/orders\/track\/[A-Za-z0-9_-]+$/, modulePath: '../api/orders/track.ts' },
-  { pattern: /^\/api\/campaigns\/?$/, modulePath: '../api/campaigns/index.ts' },
-  { pattern: /^\/api\/products\/?$/, modulePath: '../api/products/index.ts' },
-  { pattern: /^\/api\/orders\/?$/, modulePath: '../api/orders/index.ts' },
+  // Single routed gateway — same table the Vercel function uses.
+  { pattern: /^\/api\/.*$/, modulePath: '../api/gateway.ts' },
 ]
 
 function toVercelLike(
   nodeReq: http.IncomingMessage,
   body: unknown,
 ): Record<string, unknown> {
+  // Real Vercel functions receive parsed query params in req.query; mirror that.
+  const url = nodeReq.url ?? '/'
+  const query: Record<string, string> = {}
+  const queryString = url.split('?')[1]
+  if (queryString) {
+    for (const [key, value] of new URLSearchParams(queryString).entries()) {
+      query[key] = value
+    }
+  }
   return {
     method: nodeReq.method,
     headers: nodeReq.headers,
     url: nodeReq.url,
     body,
-    query: {},
+    query,
   }
 }
 

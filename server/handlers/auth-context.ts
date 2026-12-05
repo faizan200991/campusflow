@@ -3,8 +3,8 @@ import {
   assertMethod,
   requireIdentity,
   sendSuccess,
-} from '../../server/lib/api/middleware'
-import { getAuthContext } from '../../server/services/auth'
+} from '../lib/api/middleware'
+import { getAuthContext } from '../services/auth'
 
 /**
  * GET /api/auth/context

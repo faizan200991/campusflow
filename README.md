@@ -9,7 +9,7 @@ Built for the ILMUcode: Jom Bina Hackathon by YTL AI Labs.
 
 ## Status
 
-**Phase 07+08 (Judge Demo & Final Completion) complete.** All 11 ERP modules functional. Current capabilities:
+**Phase 09 (Release readiness) complete — ready for deployment.** All 11 ERP modules functional. Current capabilities:
 
 - Administrator authentication (email/password, reset, sessions) + anonymous guest identity
 - Multi-organization membership model with role-based access control (owner/manager/staff)
@@ -35,8 +35,12 @@ Built for the ILMUcode: Jom Bina Hackathon by YTL AI Labs.
   fallback WhatsApp extraction with a 5-stage review workflow and secure transactional import
 - Interactive judge demo: isolated per-session workspaces with fictional labeled campaigns,
   real storefront + ERP walkthrough, self-service cleanup (/demo)
-- Browser E2E: Playwright/Chromium suite including responsive overflow checks
-- 87 tests: 51 unit + 30 emulator (8 security-rules, 22 service integration) + 6 browser E2E
+- ERP editing: campaigns, products (variants/prices/active) and organization profile
+  are editable from the admin UI with role enforcement and snapshot preservation
+- AI usage controls: persistent server-side extraction counters, demo-session live-AI
+  quota (3/session) with clearly labeled fallback, DEMO_DISABLE_LIVE_AI config
+- Single-function API gateway (Vercel Hobby compatible) + full Railway backup config
+- 90 tests: 51 unit + 30 emulator (8 rules, 22 integration) + 9 browser E2E (Playwright)
 
 See `docs/FIREBASE_SETUP.md` for exact configuration steps, `docs/STOREFRONT_USER_GUIDE.md`
 for the student ordering flow, and `docs/TEST_RESULTS.md` for the verified-vs-unverified matrix.
@@ -53,9 +57,12 @@ Firebase (Auth + Firestore + Admin SDK) · Vercel serverless API · ILMU API
 ## Getting Started
 
 ```bash
-npm install       # applies a rollup WASM patch only if the OS blocks the native binary
+npm ci            # reproducible install (.npmrc applies a rollup WASM patch only if the OS blocks the native binary)
 npm run dev       # start development server
 ```
+
+**Deployment:** see `docs/VERCEL_DEPLOYMENT.md` (preferred) and the committed
+`railway.json` backup. Judge demo: `docs/JUDGE_TESTING_GUIDE.md`.
 
 Copy `.env.example` → `.env.local` and fill in the Firebase credentials — exact steps in
 `docs/FIREBASE_SETUP.md`.

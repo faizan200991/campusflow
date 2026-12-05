@@ -7,9 +7,9 @@ import {
   sendSuccess,
   readJsonBody,
   errors,
-} from '../../server/lib/api/middleware'
-import { getPreparationSummary } from '../../server/services/fulfillment'
-import { updateFulfillmentStatus } from '../../server/services/orders'
+} from '../lib/api/middleware'
+import { getPreparationSummary } from '../services/fulfillment'
+import { updateFulfillmentStatus } from '../services/orders'
 
 /**
  * GET  /api/admin/fulfillment?organizationId=&campaignId=   → preparation summary

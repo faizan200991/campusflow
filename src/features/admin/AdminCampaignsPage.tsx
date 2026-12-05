@@ -24,6 +24,13 @@ interface CampaignForm {
 
 const EMPTY_FORM: CampaignForm = { title: '', slug: '', description: '', category: '', endsAt: '', collectionInfo: '' }
 
+function toLocalInput(value: number | null): string {
+  if (!value) return ''
+  const d = new Date(value)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
 const campaignsResponseSchema = z.object({
   campaigns: z.array(adminCampaignShape.extend({ productCount: z.number().int() })),
 })
@@ -42,6 +49,10 @@ export function AdminCampaignsPage() {
   const [submitting, setSubmitting] = useState(false)
   const [shareTarget, setShareTarget] = useState<(AdminCampaign & { productCount: number }) | null>(null)
   const [shareQr, setShareQr] = useState<string | null>(null)
+  const [editTarget, setEditTarget] = useState<(AdminCampaign & { productCount: number }) | null>(null)
+  const [editForm, setEditForm] = useState({ title: '', description: '', category: '', endsAt: '', collectionInfo: '' })
+  const [editError, setEditError] = useState<string | null>(null)
+  const [editSaving, setEditSaving] = useState(false)
 
   const load = useCallback(() => {
     if (!organizationId) return
@@ -105,6 +116,42 @@ export function AdminCampaignsPage() {
       setFormError(err instanceof AdminApiError ? err.message : 'Create failed.')
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  const openEdit = (campaign: AdminCampaign & { productCount: number }) => {
+    setEditTarget(campaign)
+    setEditForm({
+      title: campaign.title,
+      description: campaign.description ?? '',
+      category: campaign.category ?? '',
+      endsAt: campaign.endsAt ? toLocalInput(campaign.endsAt) : '',
+      collectionInfo: campaign.collectionInfo ?? '',
+    })
+    setEditError(null)
+  }
+
+  const handleEditSave = async () => {
+    if (!organizationId || !editTarget) return
+    setEditError(null)
+    setEditSaving(true)
+    try {
+      await adminPost('/admin/edit', {
+        intent: 'campaign',
+        organizationId,
+        campaignId: editTarget.id,
+        title: editForm.title.trim(),
+        description: editForm.description.trim(),
+        category: editForm.category.trim(),
+        collectionInfo: editForm.collectionInfo.trim(),
+        ...(editForm.endsAt ? { endsAt: new Date(editForm.endsAt).getTime() } : { endsAt: null }),
+      }, z.object({ updated: z.boolean() }))
+      setEditTarget(null)
+      load()
+    } catch (err) {
+      setEditError(err instanceof AdminApiError ? err.message : 'Save failed.')
+    } finally {
+      setEditSaving(false)
     }
   }
 
@@ -202,6 +249,7 @@ export function AdminCampaignsPage() {
                       )}
                       {campaign.status === 'published' && (
                         <>
+                          <Button size="sm" variant="outline" onClick={() => openEdit(campaign)}>Edit</Button>
                           <Button size="sm" variant="outline" onClick={() => openShare(campaign)}>
                             <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                             Share
@@ -258,6 +306,45 @@ export function AdminCampaignsPage() {
             <Input id="camp-collection" value={form.collectionInfo} onChange={(e) => setForm({ ...form, collectionInfo: e.target.value })} placeholder="Block C lobby, 12–3pm" />
           </div>
           <FieldError>{formError}</FieldError>
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(editTarget)}
+        onClose={() => setEditTarget(null)}
+        title="Edit campaign"
+        description="Changes appear on the public storefront immediately. Historical orders keep their original details."
+        footer={
+          <div className="flex w-full justify-end gap-2">
+            <Button variant="outline" onClick={() => setEditTarget(null)}>Cancel</Button>
+            <Button onClick={handleEditSave} loading={editSaving}>Save changes</Button>
+          </div>
+        }
+      >
+        <div className="space-y-3">
+          <div>
+            <Label htmlFor="edit-title">Title</Label>
+            <Input id="edit-title" value={editForm.title} onChange={(e) => setEditForm({ ...editForm, title: e.target.value })} maxLength={160} />
+          </div>
+          <div>
+            <Label htmlFor="edit-desc">Description</Label>
+            <Input id="edit-desc" value={editForm.description} onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} maxLength={2000} />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label htmlFor="edit-category">Category</Label>
+              <Input id="edit-category" value={editForm.category} onChange={(e) => setEditForm({ ...editForm, category: e.target.value })} />
+            </div>
+            <div>
+              <Label htmlFor="edit-deadline">Order deadline</Label>
+              <Input id="edit-deadline" type="datetime-local" value={editForm.endsAt} onChange={(e) => setEditForm({ ...editForm, endsAt: e.target.value })} />
+            </div>
+          </div>
+          <div>
+            <Label htmlFor="edit-collection">Collection info</Label>
+            <Input id="edit-collection" value={editForm.collectionInfo} onChange={(e) => setEditForm({ ...editForm, collectionInfo: e.target.value })} />
+          </div>
+          <FieldError>{editError}</FieldError>
         </div>
       </Dialog>
 
