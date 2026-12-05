@@ -12,9 +12,9 @@
  *  - No API keys, raw messages or customer data appear in logs.
  */
 
-import { getAdminContext } from '../lib/firebase/admin'
-import { errors } from '../lib/api/middleware'
-import type { ExtractedOrderLine } from '../../shared/types/domain'
+import { getAdminContext } from '../lib/firebase/admin.js'
+import { errors } from '../lib/api/middleware.js'
+import type { ExtractedOrderLine } from '../../shared/types/domain.js'
 
 // ── Types ───────────────────────────────────────────────────────────────────
 

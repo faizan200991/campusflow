@@ -3,8 +3,8 @@
  * All reads used for pricing/validation re-read from Firestore (authoritative).
  */
 
-import { getAdminContext } from '../lib/firebase/admin'
-import { errors } from '../lib/api/middleware'
+import { getAdminContext } from '../lib/firebase/admin.js'
+import { errors } from '../lib/api/middleware.js'
 
 import { randomBytes } from 'node:crypto'
 
@@ -148,4 +148,4 @@ export async function updateProductAvailability(
 }
 
 /** Permission helper re-exported for API handlers. */
-export { roleHasPermission } from '../../shared/auth/roles'
+export { roleHasPermission } from '../../shared/auth/roles.js'

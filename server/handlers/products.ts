@@ -6,9 +6,9 @@ import {
   sendSuccess,
   checkRateLimit,
   clientKey,
-} from '../lib/api/middleware'
-import { createProduct, updateProductAvailability } from '../services/catalog'
-import { createProductRequestSchema } from '../../shared/schemas/api'
+} from '../lib/api/middleware.js'
+import { createProduct, updateProductAvailability } from '../services/catalog.js'
+import { createProductRequestSchema } from '../../shared/schemas/api.js'
 import { z } from 'zod'
 
 /**

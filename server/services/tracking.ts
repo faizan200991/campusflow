@@ -7,8 +7,8 @@
  * whose UID matches order.customerUid. References never grant access.
  */
 
-import { getAdminContext } from '../lib/firebase/admin'
-import { errors } from '../lib/api/middleware'
+import { getAdminContext } from '../lib/firebase/admin.js'
+import { errors } from '../lib/api/middleware.js'
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 
 export interface TrackedOrder {

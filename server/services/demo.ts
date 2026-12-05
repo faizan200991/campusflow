@@ -15,10 +15,10 @@
  */
 
 import { randomBytes } from 'node:crypto'
-import { errors } from '../lib/api/middleware'
-import { getAdminContext } from '../lib/firebase/admin'
-import { createCampaign, createProduct } from './catalog'
-import { createOrder } from './orders'
+import { errors } from '../lib/api/middleware.js'
+import { getAdminContext } from '../lib/firebase/admin.js'
+import { createCampaign, createProduct } from './catalog.js'
+import { createOrder } from './orders.js'
 
 const DEMO_TTL_MS = 4 * 60 * 60 * 1000 // 4 hours
 const MAX_SESSIONS_PER_IP = 5

@@ -9,8 +9,8 @@
 
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { z, type ZodTypeAny } from 'zod'
-import { getAdminContext } from '../firebase/admin'
-import { roleHasPermission, type Permission, type StaffRole } from '../../../shared/auth/roles'
+import { getAdminContext } from '../firebase/admin.js'
+import { roleHasPermission, type Permission, type StaffRole } from '../../../shared/auth/roles.js'
 
 // ── Structured responses ────────────────────────────────────────────────────
 

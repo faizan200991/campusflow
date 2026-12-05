@@ -1,4 +1,4 @@
-import { getAdminContext } from '../lib/firebase/admin'
+import { getAdminContext } from '../lib/firebase/admin.js'
 /**
  * Intelligence import — creates orders from approved extraction rows via the
  * SAME transactional path as checkout (inventory, references, credentials).
@@ -10,8 +10,8 @@ import { getAdminContext } from '../lib/firebase/admin'
  * customer session.
  */
 
-import { createOrder } from './orders'
-import { resolveLineForImport } from './intelligence'
+import { createOrder } from './orders.js'
+import { resolveLineForImport } from './intelligence.js'
 
 export interface ImportRow {
   /** Row-level idempotency key (stable per import session). */

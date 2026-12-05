@@ -5,8 +5,8 @@
  * administrative fields or draft campaigns ever leave this module.
  */
 
-import { getAdminContext } from '../lib/firebase/admin'
-import { errors } from '../lib/api/middleware'
+import { getAdminContext } from '../lib/firebase/admin.js'
+import { errors } from '../lib/api/middleware.js'
 
 const MAX_LIST = 50
 

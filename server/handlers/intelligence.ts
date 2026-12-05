@@ -8,9 +8,9 @@ import {
   readJsonBody,
   checkRateLimit,
   clientKey,
-} from '../lib/api/middleware'
-import { getAdminContext } from '../lib/firebase/admin'
-import { extractOrders } from '../services/intelligence'
+} from '../lib/api/middleware.js'
+import { getAdminContext } from '../lib/firebase/admin.js'
+import { extractOrders } from '../services/intelligence.js'
 
 const MAX_INPUT_CHARS = 20_000
 

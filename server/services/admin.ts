@@ -3,10 +3,10 @@
  * All functions require the caller's membership to be checked by the API layer.
  */
 
-import { getAdminContext } from '../lib/firebase/admin'
-import { errors } from '../lib/api/middleware'
-import { assertDemoSessionActive } from './demo'
-import type { FulfillmentStatus, PaymentStatus } from '../../shared/domain/status'
+import { getAdminContext } from '../lib/firebase/admin.js'
+import { errors } from '../lib/api/middleware.js'
+import { assertDemoSessionActive } from './demo.js'
+import type { FulfillmentStatus, PaymentStatus } from '../../shared/domain/status.js'
 
 export interface AdminOrder {
   id: string

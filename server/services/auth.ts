@@ -2,8 +2,8 @@
  * Auth/organization service — verified user context for the client.
  */
 
-import { getAdminContext } from '../lib/firebase/admin'
-import { findMembership } from '../lib/api/middleware'
+import { getAdminContext } from '../lib/firebase/admin.js'
+import { findMembership } from '../lib/api/middleware.js'
 
 export interface MembershipContext {
   organizationId: string

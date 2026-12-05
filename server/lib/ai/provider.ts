@@ -6,7 +6,7 @@
  * happen in Phase 01.
  */
 
-import type { ExtractedOrderLine } from '../../../shared/types/domain'
+import type { ExtractedOrderLine } from '../../../shared/types/domain.js'
 
 export interface ExtractOrdersRequest {
   /** Raw WhatsApp group messages in English, Bahasa Malaysia or Manglish. */

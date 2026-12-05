@@ -6,9 +6,9 @@ import {
   sendSuccess,
   checkRateLimit,
   clientKey,
-} from '../lib/api/middleware'
-import { createCampaign, setCampaignStatus } from '../services/catalog'
-import { createCampaignRequestSchema, campaignActionRequestSchema } from '../../shared/schemas/api'
+} from '../lib/api/middleware.js'
+import { createCampaign, setCampaignStatus } from '../services/catalog.js'
+import { createCampaignRequestSchema, campaignActionRequestSchema } from '../../shared/schemas/api.js'
 
 /**
  * POST /api/campaigns — create a draft campaign.

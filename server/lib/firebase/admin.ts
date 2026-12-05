@@ -12,6 +12,7 @@
  * env-var platforms); those are normalized here.
  */
 
+import { readFileSync } from 'node:fs'
 import { cert, getApps, initializeApp, type App } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
@@ -87,12 +88,9 @@ export function getAdminContext(env: NodeJS.ProcessEnv = process.env): AdminCont
         privateKey: account.privateKey,
       })
     } else if (path) {
-      // Synchronous fs read for local credential-path mode. Direct require of
-      // node:fs is safe here: this module is server-only and Vercel bundles it
-      // for the Node runtime (CJS), where import.meta is unavailable.
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const fs = require('node:fs')
-      const account = parseServiceAccountJson(fs.readFileSync(path, 'utf8'))
+      // Synchronous fs read for local credential-path mode. Import node:fs
+      // statically — it is a builtin and works in both CJS and ESM output.
+      const account = parseServiceAccountJson(readFileSync(path, 'utf8'))
       if (account.projectId !== projectId) {
         throw new Error('FIREBASE_PROJECT_ID does not match the service account project_id.')
       }

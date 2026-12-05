@@ -7,21 +7,21 @@ import {
   checkRateLimit,
   clientKey,
   errors,
-} from '../lib/api/middleware'
+} from '../lib/api/middleware.js'
 import {
   createOrder,
   cancelOrder,
   verifyPayment,
   confirmCollection,
   updateFulfillmentStatus,
-} from '../services/orders'
+} from '../services/orders.js'
 import {
   createOrderRequestSchema,
   cancelOrderRequestSchema,
   verifyPaymentRequestSchema,
   confirmCollectionRequestSchema,
   updateFulfillmentRequestSchema,
-} from '../../shared/schemas/api'
+} from '../../shared/schemas/api.js'
 
 /**
  * POST /api/orders — atomic checkout (customer-facing, anonymous allowed).

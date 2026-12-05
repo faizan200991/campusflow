@@ -3,8 +3,8 @@
  * Uses the existing hashed-credential + transactional confirmation logic.
  */
 
-import { getAdminContext } from '../lib/firebase/admin'
-import { confirmCollection } from './orders'
+import { getAdminContext } from '../lib/firebase/admin.js'
+import { confirmCollection } from './orders.js'
 import { createHash, timingSafeEqual } from 'node:crypto'
 
 export interface CollectionPreview {

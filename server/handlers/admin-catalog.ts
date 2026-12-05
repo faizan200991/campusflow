@@ -3,8 +3,8 @@
  * Auth: campaign:read / product:read (staff roles).
  */
 
-import { getAdminContext } from '../lib/firebase/admin'
-import { withApi, assertMethod, requireIdentity, requirePermission, sendSuccess } from '../lib/api/middleware'
+import { getAdminContext } from '../lib/firebase/admin.js'
+import { withApi, assertMethod, requireIdentity, requirePermission, sendSuccess } from '../lib/api/middleware.js'
 
 function mapCampaign(id: string, data: Record<string, unknown>) {
   return {

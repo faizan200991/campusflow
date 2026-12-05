@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { withApi, assertMethod, sendSuccess, readJsonBody, checkRateLimit, clientKey, errors } from '../lib/api/middleware'
-import { provisionDemoSession } from '../services/demo'
-import { getAdminContext } from '../lib/firebase/admin'
+import { withApi, assertMethod, sendSuccess, readJsonBody, checkRateLimit, clientKey, errors } from '../lib/api/middleware.js'
+import { provisionDemoSession } from '../services/demo.js'
+import { getAdminContext } from '../lib/firebase/admin.js'
 
 /**
  * POST   /api/demo          — provision an isolated demo session (judge entry).

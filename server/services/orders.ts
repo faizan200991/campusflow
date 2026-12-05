@@ -9,15 +9,15 @@
  * All monetary math uses integer sen and authoritative DB prices.
  */
 
-import { getAdminContext } from '../lib/firebase/admin'
-import { errors } from '../lib/api/middleware'
+import { getAdminContext } from '../lib/firebase/admin.js'
+import { errors } from '../lib/api/middleware.js'
 import {
   isValidFulfillmentTransition,
   isValidPaymentTransition,
   type FulfillmentStatus,
   type PaymentStatus,
-} from '../../shared/domain/status'
-import { computeLineTotalSen, computeOrderTotalSen } from '../../shared/utils/money'
+} from '../../shared/domain/status.js'
+import { computeLineTotalSen, computeOrderTotalSen } from '../../shared/utils/money.js'
 import { createHash, randomBytes } from 'node:crypto'
 
 interface OrderItemInput {

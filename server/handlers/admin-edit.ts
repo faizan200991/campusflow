@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { withApi, assertMethod, requireIdentity, requirePermission, sendSuccess } from '../lib/api/middleware'
-import { updateCampaignSchema, updateProductSchema, updateCampaign, updateProduct, updateOrganization } from '../services/editing'
+import { withApi, assertMethod, requireIdentity, requirePermission, sendSuccess } from '../lib/api/middleware.js'
+import { updateCampaignSchema, updateProductSchema, updateCampaign, updateProduct, updateOrganization } from '../services/editing.js'
 
 /**
  * POST /api/admin/edit — campaign, product and organization edits.

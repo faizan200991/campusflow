@@ -3,8 +3,8 @@
  * summaries. Cancelled orders are excluded from all active totals.
  */
 
-import { getAdminContext } from '../lib/firebase/admin'
-import type { AdminOrder } from './admin'
+import { getAdminContext } from '../lib/firebase/admin.js'
+import type { AdminOrder } from './admin.js'
 
 export interface PreparationLine {
   productName: string
