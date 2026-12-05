@@ -1,10 +1,30 @@
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import type { ReactNode } from 'react'
-import { ShieldAlert } from 'lucide-react'
+import { ServerCrash, ShieldAlert } from 'lucide-react'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { useOrganizationSession } from '@/features/auth/useOrganizationSession'
 import { LoadingState } from '@/components/ui/Loading'
 import type { Permission } from '@shared/auth/roles'
+
+/** Server outage state - visually and semantically distinct from access denial. */
+function ServerErrorState({ message }: { message: string }) {
+  return (
+    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-4 text-center">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
+        <ServerCrash className="h-6 w-6 text-red-700" aria-hidden />
+      </div>
+      <h1 className="text-xl font-semibold text-slate-900">Server problem</h1>
+      <p className="max-w-sm text-sm text-slate-600">{message}</p>
+      <button
+        type="button"
+        onClick={() => window.location.reload()}
+        className="text-sm font-medium text-brand-700 hover:text-brand-800"
+      >
+        Try again
+      </button>
+    </div>
+  )
+}
 
 function AccessDenied({ message }: { message: string }) {
   return (
@@ -69,13 +89,16 @@ export function ProtectedRoute({ children, permission }: ProtectedRouteProps) {
     return <Navigate to={target} replace />
   }
 
+  // Server failures must never read as "access denied" - the user may wrongly
+  // believe their account lacks permission when the backend is down.
+  if (session.error) {
+    return <ServerErrorState message={session.error} />
+  }
+
   if (!session.activeOrganization) {
     return (
       <AccessDenied
-        message={
-          session.error ??
-          'Your account is not a member of any organization. Ask an organization owner to provision your membership through the trusted administrative process.'
-        }
+        message="Your account is not a member of any organization. Ask an organization owner to provision your membership through the trusted administrative process (see docs/FIREBASE_SETUP.md)."
       />
     )
   }

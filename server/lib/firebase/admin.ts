@@ -12,7 +12,6 @@
  * env-var platforms); those are normalized here.
  */
 
-import { createRequire } from 'node:module'
 import { cert, getApps, initializeApp, type App } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
@@ -88,8 +87,11 @@ export function getAdminContext(env: NodeJS.ProcessEnv = process.env): AdminCont
         privateKey: account.privateKey,
       })
     } else if (path) {
-      // Lazy require keeps node:fs out of bundler analysis of browser code paths.
-      const fs = createRequire(import.meta.url)('node:fs')
+      // Synchronous fs read for local credential-path mode. Direct require of
+      // node:fs is safe here: this module is server-only and Vercel bundles it
+      // for the Node runtime (CJS), where import.meta is unavailable.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const fs = require('node:fs')
       const account = parseServiceAccountJson(fs.readFileSync(path, 'utf8'))
       if (account.projectId !== projectId) {
         throw new Error('FIREBASE_PROJECT_ID does not match the service account project_id.')

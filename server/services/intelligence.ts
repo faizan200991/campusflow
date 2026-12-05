@@ -14,7 +14,7 @@
 
 import { getAdminContext } from '../lib/firebase/admin'
 import { errors } from '../lib/api/middleware'
-import type { ExtractedOrderLine } from '@shared/types/domain'
+import type { ExtractedOrderLine } from '../../shared/types/domain'
 
 // ── Types ───────────────────────────────────────────────────────────────────
 

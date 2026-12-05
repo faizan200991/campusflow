@@ -5,7 +5,8 @@
 
 import { getAdminContext } from '../lib/firebase/admin'
 import { errors } from '../lib/api/middleware'
-import type { FulfillmentStatus, PaymentStatus } from '@shared/domain/status'
+import { assertDemoSessionActive } from './demo'
+import type { FulfillmentStatus, PaymentStatus } from '../../shared/domain/status'
 
 export interface AdminOrder {
   id: string
@@ -34,6 +35,7 @@ export async function listOrders(
   organizationId: string,
   filters: { campaignId?: string; paymentStatus?: string; fulfillmentStatus?: string; search?: string; limit?: number; offset?: number },
 ): Promise<{ orders: AdminOrder[]; total: number }> {
+  await assertDemoSessionActive(organizationId)
   const { firestore } = getAdminContext()
   const limit = Math.min(Math.max(filters.limit ?? 30, 1), 100)
   const offset = Math.max(filters.offset ?? 0, 0)

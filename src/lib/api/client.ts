@@ -35,19 +35,33 @@ export async function apiRequest<TSchema extends z.ZodTypeAny>(
   options: { method?: 'GET' | 'POST'; body?: unknown; getToken: () => Promise<string> },
   responseSchema: TSchema,
 ): Promise<z.infer<TSchema>> {
-  const token = await options.getToken()
-  const response = await fetch(path, {
-    method: options.method ?? 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
-  })
+  let response: Response
+  try {
+    const token = await options.getToken()
+    response = await fetch(path, {
+      method: options.method ?? 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    })
+  } catch {
+    // Network failure / server unreachable - distinct from a data or auth problem.
+    throw new ApiError(0, 'server_unreachable', 'Cannot reach the CampusFlow server. Check your connection or try again later.')
+  }
 
   const payload = (await response.json().catch(() => null)) as ApiResponse<unknown> | null
   if (!payload) {
-    throw new ApiError(response.status, 'invalid_response', 'The server returned an unreadable response.')
+    // Non-JSON response (e.g. HTML error page) - a server-side outage, not the
+    // user's fault. Must NOT be presented as "access denied".
+    throw new ApiError(
+      response.status,
+      response.status >= 500 ? 'server_error' : 'invalid_response',
+      response.status >= 500
+        ? 'The CampusFlow server is having a problem (HTTP ' + response.status + '). Please try again later.'
+        : 'The server returned an unexpected response. Please try again later.',
+    )
   }
 
   if (!payload.ok) {

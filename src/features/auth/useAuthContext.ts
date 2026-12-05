@@ -11,12 +11,14 @@ export function useAuthContext(): {
   context: AuthContext | null
   loading: boolean
   error: string | null
+  errorCode: string | null
   refresh: () => void
 } {
   const { user, configured } = useAuth()
   const [context, setContext] = useState<AuthContext | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [errorCode, setErrorCode] = useState<string | null>(null)
   const [refreshKey, setRefreshKey] = useState(0)
 
   const refresh = useCallback(() => setRefreshKey((key) => key + 1), [])
@@ -25,6 +27,7 @@ export function useAuthContext(): {
     if (!user || !configured) {
       setContext(null)
       setError(null)
+      setErrorCode(null)
       return
     }
     let cancelled = false
@@ -43,6 +46,7 @@ export function useAuthContext(): {
         if (!cancelled) {
           setContext(null)
           setError(err instanceof Error ? err.message : 'Failed to load account context.')
+          setErrorCode((err as { code?: string })?.code ?? 'unknown')
         }
       })
       .finally(() => {
@@ -54,5 +58,5 @@ export function useAuthContext(): {
     }
   }, [user, configured, refreshKey])
 
-  return { context, loading, error, refresh }
+  return { context, loading, error, errorCode, refresh }
 }

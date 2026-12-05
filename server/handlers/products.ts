@@ -8,7 +8,7 @@ import {
   clientKey,
 } from '../lib/api/middleware'
 import { createProduct, updateProductAvailability } from '../services/catalog'
-import { createProductRequestSchema } from '@shared/schemas/api'
+import { createProductRequestSchema } from '../../shared/schemas/api'
 import { z } from 'zod'
 
 /**

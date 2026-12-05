@@ -39,6 +39,26 @@ function demoId(): string {
 }
 
 /**
+ * Server-side session expiry check for demo-organization members.
+ * Called by protected operations when the acting org is a demo org, so an
+ * expired/cleaned-up session cannot keep operating with its old membership.
+ */
+export async function assertDemoSessionActive(organizationId: string): Promise<void> {
+  if (!organizationId.startsWith('demo-org-')) return // real orgs unaffected
+  const { firestore } = getAdminContext()
+  const orgSnap = await firestore.doc(`organizations/${organizationId}`).get()
+  const sessionId = (orgSnap.data() as { demoSessionId?: string } | undefined)?.demoSessionId
+  if (!sessionId) throw errors.forbidden('Demo organization is missing its session record.')
+  const sessionSnap = await firestore.doc(`demoSessions/${sessionId}`).get()
+  const session = sessionSnap.data() as { status?: string; expiresAt?: number } | undefined
+  if (!sessionSnap.exists || session?.status !== 'active' || (session?.expiresAt ?? 0) < Date.now()) {
+    // Also mark the org so subsequent checks fail fast.
+    await firestore.doc(`organizations/${organizationId}`).update({ demoExpired: true }).catch(() => undefined)
+    throw errors.forbidden('This demo session has expired. Launch a new demo at /demo.')
+  }
+}
+
+/**
  * Provision one isolated demo workspace.
  *
  * Works on the emulator AND on a live Firebase project (the judge sandbox is a

@@ -21,7 +21,7 @@ import {
   verifyPaymentRequestSchema,
   confirmCollectionRequestSchema,
   updateFulfillmentRequestSchema,
-} from '@shared/schemas/api'
+} from '../../shared/schemas/api'
 
 /**
  * POST /api/orders — atomic checkout (customer-facing, anonymous allowed).

@@ -16,8 +16,8 @@ import {
   isValidPaymentTransition,
   type FulfillmentStatus,
   type PaymentStatus,
-} from '@shared/domain/status'
-import { computeLineTotalSen, computeOrderTotalSen } from '@shared/utils/money'
+} from '../../shared/domain/status'
+import { computeLineTotalSen, computeOrderTotalSen } from '../../shared/utils/money'
 import { createHash, randomBytes } from 'node:crypto'
 
 interface OrderItemInput {

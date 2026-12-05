@@ -8,7 +8,7 @@ import {
   clientKey,
 } from '../lib/api/middleware'
 import { createCampaign, setCampaignStatus } from '../services/catalog'
-import { createCampaignRequestSchema, campaignActionRequestSchema } from '@shared/schemas/api'
+import { createCampaignRequestSchema, campaignActionRequestSchema } from '../../shared/schemas/api'
 
 /**
  * POST /api/campaigns — create a draft campaign.

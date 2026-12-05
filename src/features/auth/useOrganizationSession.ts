@@ -30,13 +30,14 @@ const STORAGE_KEY = 'campusflow.activeOrganizationId'
 export function useOrganizationSession(): OrganizationSession & {
   loading: boolean
   error: string | null
+  errorCode: string | null
   configured: boolean
   authReady: boolean
   user: ReturnType<typeof useAuth>['user']
   signOutUser: () => Promise<void>
 } {
   const { user, authReady, configured, signOutUser } = useAuth()
-  const { context, loading, error } = useAuthContext()
+  const { context, loading, error, errorCode } = useAuthContext()
   const [preferredId, setPreferredId] = useState<string | null>(() => {
     try {
       return window.localStorage.getItem(STORAGE_KEY)
@@ -82,6 +83,7 @@ export function useOrganizationSession(): OrganizationSession & {
       activeOrganization ? roleHasPermission(activeOrganization.role, permission) : false,
     loading: authReady ? loading : true,
     error,
+    errorCode,
     configured,
     authReady,
     user,

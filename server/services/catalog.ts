@@ -148,4 +148,4 @@ export async function updateProductAvailability(
 }
 
 /** Permission helper re-exported for API handlers. */
-export { roleHasPermission } from '@shared/auth/roles'
+export { roleHasPermission } from '../../shared/auth/roles'

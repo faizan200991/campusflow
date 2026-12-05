@@ -20,7 +20,7 @@ export function HomePage() {
     setError(null)
     fetchCampaigns({ search: value, limit: 8 })
       .then((results) => setCampaigns(results))
-      .catch(() => setError('Unable to load campaigns. Please try again.'))
+      .catch((err: Error) => setError(err.message || 'Unable to load campaigns. Please try again.'))
       .finally(() => setLoading(false))
   }
 
