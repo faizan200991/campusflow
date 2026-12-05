@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '@/app/App'
 import { AuthProvider } from '@/features/auth/AuthProvider'
+import { CartProvider } from '@/features/storefront/CartProvider'
 
 // Route tests run without Firebase: simulate a project without credentials so
 // auth resolves immediately (no network, no emulator dependency).
@@ -18,18 +19,21 @@ function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <AuthProvider>
-        <App />
+        <CartProvider>
+          <App />
+        </CartProvider>
       </AuthProvider>
     </MemoryRouter>,
   )
 }
 
 describe('route rendering', () => {
-  it('renders the public home layout', () => {
+  it('renders the public home layout with campaign discovery', () => {
     renderAt('/')
     expect(screen.getByText('CampusFlow')).toBeDefined()
     expect(screen.getByRole('link', { name: 'Campaigns' })).toBeDefined()
-    expect(screen.getByText(/Under construction/i)).toBeDefined()
+    expect(screen.getByText(/Order from campus campaigns/i)).toBeDefined()
+    expect(screen.getByRole('searchbox')).toBeDefined()
   })
 
   it('shows a configuration-required state for protected routes without Firebase credentials', () => {
