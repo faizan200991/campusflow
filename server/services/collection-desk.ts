@@ -38,6 +38,25 @@ export async function previewByCollectionCode(
     .limit(200)
     .get()
 
+  // Meaningful duplicate-collection message: check recently collected orders too.
+  const collectedSnapshot = await firestore
+    .collection(`organizations/${organizationId}/orders`)
+    .where('fulfillmentStatus', '==', 'collected')
+    .orderBy('collectedAt', 'desc')
+    .limit(50)
+    .get()
+  for (const doc of collectedSnapshot.docs) {
+    const data = doc.data() as { collectionCredentialHash?: string; reference?: string }
+    if (!data.collectionCredentialHash) continue
+    const storedHash = Buffer.from(data.collectionCredentialHash, 'hex')
+    if (storedHash.length === presentedHash.length && timingSafeEqual(storedHash, presentedHash)) {
+      throw Object.assign(
+        new Error(`Order ${data.reference ?? ''} has already been collected.`),
+        { status: 409, code: 'conflict' },
+      )
+    }
+  }
+
   for (const doc of snapshot.docs) {
     const data = doc.data() as {
       collectionCredentialHash?: string

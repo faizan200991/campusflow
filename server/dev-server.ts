@@ -30,6 +30,7 @@ const routes: RouteEntry[] = [
   { pattern: /^\/api\/admin\/catalog\/?$/, modulePath: '../api/admin/catalog.ts' },
   { pattern: /^\/api\/admin\/fulfillment\/?$/, modulePath: '../api/admin/fulfillment.ts' },
   { pattern: /^\/api\/admin\/collection\/?$/, modulePath: '../api/admin/collection.ts' },
+  { pattern: /^\/api\/demo\/?$/, modulePath: '../api/demo/index.ts' },
   { pattern: /^\/api\/intelligence\/?$/, modulePath: '../api/intelligence/index.ts' },
   { pattern: /^\/api\/intelligence\/import\/?$/, modulePath: '../api/intelligence/import.ts' },
   { pattern: /^\/api\/admin\/inventory-adjust$/, modulePath: '../api/admin/inventory-adjust.ts' },

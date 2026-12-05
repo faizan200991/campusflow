@@ -94,9 +94,9 @@ export function sendError(res: VercelResponse, error: unknown, reqId: string): v
 
 const MAX_BODY_BYTES = 64 * 1024
 
-export function assertMethod(req: VercelRequest, allowed: Array<'GET' | 'POST'>): void {
+export function assertMethod(req: VercelRequest, allowed: Array<'GET' | 'POST' | 'DELETE'>): void {
   const method = (req.method ?? '').toUpperCase()
-  if (!allowed.includes(method as 'GET' | 'POST')) {
+  if (!allowed.includes(method as 'GET' | 'POST' | 'DELETE')) {
     throw new HttpError(405, 'method_not_allowed', `Method ${method} is not allowed.`)
   }
 }

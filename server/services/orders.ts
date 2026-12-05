@@ -35,6 +35,9 @@ interface CreateOrderParams {
   customerContact?: string
   items: OrderItemInput[]
   idempotencyKey: string
+  /** Dedicated provenance (Phase 06): never overloaded onto customerContact. */
+  importSessionId?: string
+  importedByAdminUid?: string
 }
 
 interface OrderResult {
@@ -232,6 +235,8 @@ export async function createOrder(params: CreateOrderParams): Promise<OrderResul
       customerUid: params.customerUid,
       customerName: params.customerName,
       customerContact: params.customerContact ?? null,
+      importSessionId: params.importSessionId ?? null,
+      importedByAdminUid: params.importedByAdminUid ?? null,
       items: itemSnapshots,
       totalSen,
       paymentStatus: 'unpaid' satisfies PaymentStatus,

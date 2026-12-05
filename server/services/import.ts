@@ -1,3 +1,4 @@
+import { getAdminContext } from '../lib/firebase/admin'
 /**
  * Intelligence import — creates orders from approved extraction rows via the
  * SAME transactional path as checkout (inventory, references, credentials).
@@ -36,6 +37,27 @@ export interface ImportResult {
   failed: number
 }
 
+/** Detects a previously imported row (same session+rowKey) → idempotent metadata. */
+async function findExistingImport(
+  organizationId: string,
+  importSessionId: string,
+  rowKey: string,
+): Promise<{ orderId: string; reference: string } | null> {
+  const { firestore } = getAdminContext()
+  const snapshot = await firestore
+    .collection(`organizations/${organizationId}/orders`)
+    .where('importSessionId', '==', importSessionId)
+    .limit(100)
+    .get()
+  for (const doc of snapshot.docs) {
+    const data = doc.data() as { idempotencyKey?: string; reference?: string }
+    if (data.idempotencyKey?.endsWith(`-${rowKey}`)) {
+      return { orderId: doc.id, reference: data.reference ?? doc.id }
+    }
+  }
+  return null
+}
+
 export async function importApprovedRows(
   organizationId: string,
   campaignId: string,
@@ -49,6 +71,19 @@ export async function importApprovedRows(
 
   for (const row of rows) {
     try {
+      // Duplicate-import detection: same session+row already imported.
+      const existing = await findExistingImport(organizationId, importSessionId, row.rowKey)
+      if (existing) {
+        results.push({
+          rowKey: row.rowKey,
+          ok: true,
+          orderId: existing.orderId,
+          reference: existing.reference,
+          collectionCredential: '',
+        })
+        imported += 1
+        continue
+      }
       const resolved = await resolveLineForImport(organizationId, campaignId, row.productName, row.variantName)
       if (!resolved) {
         results.push({ rowKey: row.rowKey, ok: false, error: `No product/variant matched "${row.productName}${row.variantName ? ` (${row.variantName})` : ''}".` })
@@ -60,7 +95,8 @@ export async function importApprovedRows(
         campaignId,
         customerUid: `admin:${administratorUid}`,
         customerName: row.customerAlias,
-        customerContact: `import:${importSessionId}`,
+        importSessionId,
+        importedByAdminUid: administratorUid,
         items: [
           {
             productId: resolved.productId,
