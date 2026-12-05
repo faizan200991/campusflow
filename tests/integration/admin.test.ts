@@ -22,6 +22,11 @@ beforeAll(async () => {
   process.env.FIREBASE_PROJECT_ID = 'campusflow-tx-tests'
   const app = initializeAdminForEmulator('campusflow-tx-tests')
   db = getFirestore(app)
+  // Clear state from previous runs so exact-count assertions are deterministic.
+  await db.recursiveDelete(db.collection(`organizations/${ORG}/orders`))
+  await db.recursiveDelete(db.collection(`organizations/${ORG}/inventoryAdjustments`))
+  await db.recursiveDelete(db.collection(`organizations/${ORG}/idempotency`))
+  await db.recursiveDelete(db.collection('trackingTokens'))
   // Fixture: org, published campaign, product/variant, stock, one order.
   await db.doc(`organizations/${ORG}`).set({ name: 'Admin Test Org', slug: 'admin-test-org', university: 'Test U', createdAt: 1 })
   await db.doc(`organizations/${ORG}/campaigns/camp_admin`).set({
