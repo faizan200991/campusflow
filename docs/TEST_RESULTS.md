@@ -123,11 +123,14 @@ AI JSON contract validation).
 - intelligence vertical (parse - resolve - transactional import - ERP reflection - row
   idempotency - insufficient stock - unmatched product - prep transitions)
 
-**ILMU live inference: NOT VERIFIED.** No ILMU_API_KEY is configured in this environment.
-Extraction ran exclusively through the deterministic fallback parser. The ILMU
-(OpenAI-compatible chat-completions) integration is implemented, with timeout, single
-bounded retry-then-fallback, JSON response validation, and anonymization before any
-external call - but live inference behavior has never been exercised.
+**ILMU live inference: VERIFIED (2026-12-05).** With `ILMU_API_KEY` configured in the
+git-ignored `.env.local`, the real `ilmu-mini-v3.3` chat-completions endpoint was exercised
+using the spec's sample WhatsApp messages (direct curl connectivity check + live extraction
+through `extractOrders`). Results: source correctly labeled `ilmu`; customer names preserved;
+quantities and customizations extracted ("extra sambal", "kurang ais"); duplicate list
+numbers kept as distinct customers; Customer B's amendment flagged; "same as C" left
+ambiguous with no invented data. The fallback parser remains fully tested and is used
+automatically when the key is absent or the API fails.
 
 ## Live-cloud (real `campusflow-web` project) verification
 

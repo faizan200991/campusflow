@@ -18,7 +18,7 @@ CampusFlow — Intelligent Campus Commerce & Operations. ILMUcode: Jom Bina Hack
   anonymize contacts server-side before any external call; AI output never sets prices,
   never writes directly - import goes through the same transactional order service with
   row-level idempotency keys. Never label fallback parser output as ILMU AI output.
-- Live ILMU inference is unverified (no API key) - say so in every report.
+- Live ILMU inference verified 2026-12-05 (ilmu-mini-v3.3); key lives ONLY in git-ignored .env.local.
 
 ## Phase 04 Additions
 
