@@ -8,6 +8,18 @@ CampusFlow — Intelligent Campus Commerce & Operations. ILMUcode: Jom Bina Hack
 (YTL AI Labs). Full context: `docs/PROJECT_SPECIFICATION.md`; current state:
 `docs/IMPLEMENTATION_STATUS.md`.
 
+## Phase 05+06 Additions
+
+- Fulfillment/collection/analytics aggregations must be org-wide scoped; never derive
+  KPIs from a single paginated page. Cancelled orders are excluded from all value metrics.
+- Collection ONLY via collection-desk preview-then-confirm (credential hash match);
+  batch fulfillment updates reject `collected` transitions.
+- Order Intelligence: pasted WhatsApp text is untrusted data (prompt-injection framed);
+  anonymize contacts server-side before any external call; AI output never sets prices,
+  never writes directly - import goes through the same transactional order service with
+  row-level idempotency keys. Never label fallback parser output as ILMU AI output.
+- Live ILMU inference is unverified (no API key) - say so in every report.
+
 ## Phase 04 Additions
 
 - ERP pages poll /api/admin* every 20s - document polling as polling, never "realtime push".

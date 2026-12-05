@@ -108,6 +108,27 @@ definitions, atomic inventory adjustment with audit trail and negative/reason gu
 service); regeneration produces a NEW QR (new credential), old credentials fail the hash
 comparison (covered by the credential-rotation integration test).
 
+## Phase 05+06 additions
+
+**Unit tests:** 51 passed / 30 skipped (`npm test`) - 81 total discovered.
+Includes 9 intelligence-parser tests (sample extraction, duplicate numbering, amendments,
+ambiguous references, fuzzy product matching, BM quantity words, no-invention guarantees,
+AI JSON contract validation).
+
+**Emulator suites:** 30/30 passed - 8 rules + 22 service-level integration:
+- fulfillment aggregation (cancelled exclusion, customization consolidation 2+3=5, paid/unpaid split)
+- collection desk (preview by credential, paid-order confirmation, duplicate rejection,
+  invalid codes, history)
+- analytics scoping (org-wide KPIs, financial definitions, days filter)
+- intelligence vertical (parse - resolve - transactional import - ERP reflection - row
+  idempotency - insufficient stock - unmatched product - prep transitions)
+
+**ILMU live inference: NOT VERIFIED.** No ILMU_API_KEY is configured in this environment.
+Extraction ran exclusively through the deterministic fallback parser. The ILMU
+(OpenAI-compatible chat-completions) integration is implemented, with timeout, single
+bounded retry-then-fallback, JSON response validation, and anonymization before any
+external call - but live inference behavior has never been exercised.
+
 ## Live-cloud (real `campusflow-web` project) verification
 
 **NOT executed.** No live-cloud read/write, authentication or rules deployment has been

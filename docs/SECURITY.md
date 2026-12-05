@@ -41,6 +41,17 @@ Live-cloud verification pending owner authorization — see docs/TEST_RESULTS.md
 - Stock reservation, cancellation and restock are atomic Firestore transactions.
 - Duplicate collection blocked via `collectionRecords` + status transition checks.
 
+## AI / Order Intelligence Security (Phase 06)
+
+- Pasted WhatsApp messages are untrusted data: the ILMU system prompt explicitly frames
+  them as data to parse, never instructions.
+- Anonymization before external inference: phone numbers and emails stripped server-side;
+  only aliases and order text leave the premises. No raw messages are logged or persisted.
+- AI output is advisory only: prices always come from Firestore, imports run through the
+  same transactional checkout path with admin authorization, and ambiguous rows require
+  explicit human approval.
+- No AI SDK keys in the browser; `ILMU_API_KEY` is server-only.
+
 ## Threat Considerations (Phase 02+ checklist)
 
 - Abuse of guest checkout: rate-limit `/api/checkout` per IP + anonymous UID.

@@ -37,6 +37,12 @@ and swaps rollup's loader for the WASM variant from `@rollup/wasm-node`. On
 unaffected machines the script is a no-op. This is a local tooling workaround only;
 it does not alter application behavior.
 
+## Phase 05+06 Notes
+
+- html5-qrcode (Apache-2.0): camera-based QR scanning in the Collection desk.
+- No AI SDK was added; the ILMU integration uses the standard fetch API against the
+  OpenAI-compatible chat-completions endpoint.
+
 ## Phase 04 Notes
 
 - qrcode (MIT): client-side QR generation for collection codes and campaign sharing.

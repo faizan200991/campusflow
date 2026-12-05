@@ -39,6 +39,29 @@ Order tracking by the **secret tracking token** (≥20 chars). The readable refe
 ### POST /api/orders/track/:trackingToken `{ "intent": "regenerate-credential" }`
 Secure collection-credential recovery for the token holder. Returns a NEW plaintext credential once; only its hash is stored. Rejected for collected/cancelled orders. (Phase 03)
 
+### GET /api/admin/fulfillment / POST /api/admin/fulfillment (Phase 05)
+Preparation summary (consolidated quantities by product+variant+customization, cancelled
+excluded, paid/unpaid split) and batch fulfillment updates (per-order success/failure
+results; `collected` transitions rejected). Auth: order:read / order:write.
+
+### GET+POST /api/admin/collection (Phase 05)
+Collection desk: `intent: 'preview'` verifies a presented collection code against stored
+hashes (preview only - nothing is collected), `intent: 'confirm'` performs the atomic
+collection. GET returns recent collection history. Auth: collection:confirm. Rate limited.
+
+### POST /api/intelligence (Phase 06)
+WhatsApp text \> structured extraction rows. Auth: intelligence:use (owner/manager).
+Input anonymized server-side (phone/email stripped) before any external call; messages
+treated as untrusted data; bounded input (20k chars), 10/min rate limit. Uses ILMU when
+`ILMU_API_KEY` is configured, otherwise the deterministic fallback parser - the response
+`source` field (`ilmu` | `fallback`) always identifies the true origin. Creates an
+importSession (no raw messages persisted).
+
+### POST /api/intelligence/import (Phase 06)
+Import approved rows through the transactional order service (real prices from Firestore,
+inventory reservation, references, credentials). Row-level idempotency keys scoped to
+(admin, session, row). Per-row success/failure results. Auth: intelligence:use.
+
 ### GET /api/health
 Unauthenticated liveness probe. → `{ ok: true, service: "campusflow-api", phase: "..." }`
 
