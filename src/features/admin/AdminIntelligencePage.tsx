@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Sparkles, Trash2 } from 'lucide-react'
 import { z } from 'zod'
 import { adminGet, adminPost, AdminApiError } from './admin-api'
@@ -47,7 +48,52 @@ const FLAG_LABELS: Record<string, string> = {
   amendment: 'Amendment',
 }
 
+const STAGES = ['Input', 'Extraction', 'Review', 'Import', 'Results'] as const
+
+function StageIndicator({ current }: { current: number }) {
+  return (
+    <ol className="mb-6 flex flex-wrap items-center gap-y-2" aria-label="Intelligence workflow stages">
+      {STAGES.map((stage, index) => (
+        <li key={stage} className="flex items-center">
+          {index > 0 && <span className="mx-2 h-px w-4 bg-slate-300 sm:w-8" aria-hidden />}
+          <span
+            className={`flex items-center gap-1.5 text-xs font-medium ${
+              index === current ? 'text-brand-800' : index < current ? 'text-brand-600/70' : 'text-slate-400'
+            }`}
+            aria-current={index === current ? 'step' : undefined}
+          >
+            <span
+              className={`flex h-5 w-5 items-center justify-center rounded-full border text-[10px] ${
+                index <= current ? 'border-brand-700 bg-brand-700 text-white' : 'border-slate-300 text-slate-400'
+              }`}
+              aria-hidden
+            >
+              {index + 1}
+            </span>
+            {stage}
+          </span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+const SAMPLE_MESSAGES = `1. Aisyah - nasi lemak 2 extra sambal
+
+2. Wei Ming - chicken rice 1
+
+2. Fatihah - nasi lemak 3
+
+Wei Ming: change mine to 2 ya
+
+3. Hafiz - choc drink 2 kurang ais
+
+4. Nadia - same as Fatihah but 1 only
+
+5. Daniel - fried noodles 4`
+
 export function AdminIntelligencePage() {
+  const [stage, setStage] = useState(0)
   const { activeOrganization } = useOrganizationSession()
   const organizationId = activeOrganization?.organizationId
   const [campaigns, setCampaigns] = useState<Array<{ id: string; title: string }>>([])
@@ -60,6 +106,7 @@ export function AdminIntelligencePage() {
   const [importing, setImporting] = useState(false)
   const [importResult, setImportResult] = useState<string | null>(null)
   const [credentialFor, setCredentialFor] = useState<{ alias: string; reference: string; credential: string } | null>(null)
+  const [importSummary, setImportSummary] = useState<{ imported: number; failed: number } | null>(null)
 
   useEffect(() => {
     if (!organizationId) return
@@ -81,6 +128,7 @@ export function AdminIntelligencePage() {
     setError(null)
     setImportResult(null)
     setCredentialFor(null)
+    setStage(1) // Extraction
     try {
       const result = await adminPost<z.infer<typeof extractionResponseSchema>>(
         '/intelligence',
@@ -88,6 +136,7 @@ export function AdminIntelligencePage() {
         extractionResponseSchema,
       )
       setSession({ sessionId: result.sessionId, source: result.source, model: result.model, notice: result.notice })
+      setStage(2) // Review
       setRows(
         result.lines.map((line, index) => ({
           ...line,
@@ -110,6 +159,7 @@ export function AdminIntelligencePage() {
     if (!organizationId || !session) return
     setImporting(true)
     setError(null)
+    setStage(3) // Import
     try {
       const validRows = rows.filter((row) => row.approved && row.editedQuantity !== null && row.editedProductName)
       const importResponseSchema = z.object({
@@ -134,6 +184,8 @@ export function AdminIntelligencePage() {
         },
         importResponseSchema,
       )
+      setStage(4) // Results
+      setImportSummary({ imported: result.imported, failed: result.failed })
       const failedRows = result.results.filter((r) => !r.ok)
       setImportResult(
         `Imported ${result.imported}, failed ${result.failed}.` +
@@ -167,6 +219,7 @@ export function AdminIntelligencePage() {
         title="Order Intelligence"
         description="Migrate WhatsApp orders into the system. Extraction suggests — you approve before anything is imported."
       />
+      <StageIndicator current={stage} />
 
       <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-card">
         <div className="grid gap-3 sm:grid-cols-3">
@@ -196,20 +249,43 @@ export function AdminIntelligencePage() {
             Phone numbers and emails are stripped server-side before any external call. Never paste
             passwords, bank details or student IDs.
           </p>
+          <div className="flex items-center gap-2">
+          {stage === 0 && (
+            <Button variant="outline" size="sm" onClick={() => setMessages(SAMPLE_MESSAGES)}>
+              Use sample WhatsApp text
+            </Button>
+          )}
           <Button onClick={extract} loading={extracting} disabled={!campaignId || !messages.trim()}>
             <Sparkles className="h-4 w-4" aria-hidden />
             Extract orders
           </Button>
+          </div>
         </div>
         <FieldError>{error}</FieldError>
       </section>
 
-      {session && (
+      {session && stage >= 1 && stage <= 2 && (
         <div className="mt-4 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
           <StatusBadge tone={session.source === 'ilmu' ? 'success' : 'warning'} className="mr-2">
             {session.source === 'ilmu' ? `ILMU AI (${session.model})` : 'Local rule-based parser'}
           </StatusBadge>
           {session.notice ?? `${rows.length} line(s) extracted for review.`}
+        </div>
+      )}
+
+      {stage === 4 && importSummary && (
+        <div className="mt-4 rounded-md border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+          <p className="font-semibold">Import complete — {importSummary.imported} order(s) created, {importSummary.failed} failed.</p>
+          <p className="mt-1 text-xs">
+            Imported orders now appear in Orders, Fulfillment, Inventory, Payments and Analytics.
+            Collection credentials were shown once during import — deliver them to customers manually.
+          </p>
+          <div className="mt-2 flex gap-2">
+            <Link to="/admin/orders" className="text-xs font-medium text-brand-700 hover:text-brand-800">View orders →</Link>
+            <button type="button" onClick={() => { setStage(0); setSession(null); setRows([]); setImportResult(null); setImportSummary(null); setMessages('') }} className="text-xs font-medium text-slate-600 hover:text-slate-800">
+              Start another extraction
+            </button>
+          </div>
         </div>
       )}
 

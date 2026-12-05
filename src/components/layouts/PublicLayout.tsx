@@ -19,7 +19,7 @@ export function PublicLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-3 sm:px-4">
           <Link to="/" aria-label="CampusFlow home">
             <Logo />
           </Link>
@@ -48,12 +48,13 @@ export function PublicLayout() {
               <ScanLine className="h-4 w-4" aria-hidden />
               Track
             </Link>
+            {/* Admin link hidden below lg to prevent mobile nav overflow */}
             <CartButton onOpen={() => setCartOpen(true)} />
             <NavLink
               to="/admin/overview"
               className={({ isActive }) =>
                 cn(
-                  'ml-2 flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                  'ml-2 hidden items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors lg:flex',
                   isActive
                     ? 'bg-brand-50 text-brand-800'
                     : 'text-brand-700 hover:bg-brand-50',
@@ -94,11 +95,11 @@ function CartButton({ onOpen }: { onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      className="relative flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+      className="relative flex items-center gap-1.5 rounded-md px-2 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 sm:px-3"
       aria-label={`Open cart, ${itemCount} item${itemCount === 1 ? '' : 's'}`}
     >
       <ShoppingCart className="h-4 w-4" aria-hidden />
-      Cart
+      <span className="hidden sm:inline">Cart</span>
       {itemCount > 0 && (
         <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-700 px-1 text-[10px] font-semibold text-white">
           {itemCount}

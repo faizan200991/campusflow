@@ -75,6 +75,12 @@ export function HomePage() {
             <LogIn className="h-4 w-4" aria-hidden />
             Club admin sign in
           </Link>
+          <Link
+            to="/demo"
+            className="inline-flex items-center gap-1 font-medium text-brand-700 hover:text-brand-800"
+          >
+            Try the interactive demo
+          </Link>
         </div>
       </section>
 

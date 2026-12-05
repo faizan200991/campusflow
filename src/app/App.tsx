@@ -20,6 +20,7 @@ import { AdminFulfillmentPage } from '@/features/admin/AdminFulfillmentPage'
 import { AdminCollectionPage } from '@/features/admin/AdminCollectionPage'
 import { AdminAnalyticsPage } from '@/features/admin/AdminAnalyticsPage'
 import { AdminIntelligencePage } from '@/features/admin/AdminIntelligencePage'
+import { DemoPage, DemoAdminPage } from '@/features/demo/DemoPages'
 
 /**
  * Route map. Admin pages remain Phase 01/02 placeholders; the public
@@ -77,9 +78,8 @@ export default function App() {
         <Route path="settings" element={<AdminSettingsPage />} />
       </Route>
 
-      <Route path="/demo" element={<PlaceholderPage route={routes.demoHome} />} />
-      <Route path="/demo/storefront" element={<PlaceholderPage route={routes.demoStorefront} />} />
-      <Route path="/demo/admin" element={<PlaceholderPage route={routes.demoAdmin} />} />
+      <Route path="/demo" element={<DemoPage />} />
+      <Route path="/demo/admin" element={<DemoAdminPage />} />
 
       <Route path="*" element={<PlaceholderPage route={routes.notFound} />} />
     </Routes>
