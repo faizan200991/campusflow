@@ -1,9 +1,7 @@
 /**
- * Firebase Admin SDK boundary for trusted server operations
- * (Vercel serverless API routes, Phase 02+).
- *
- * The Admin SDK must never be imported by browser code. Credentials are
- * resolved from `FIREBASE_SERVICE_ACCOUNT_PATH` or inline JSON for serverless.
+ * Server env validation (Phase 02 update).
+ * Admin SDK credentials are validated lazily in server/lib/firebase/admin.ts;
+ * this module keeps the legacy contract used by Phase 01 tests.
  */
 
 export interface AdminEnvConfig {
@@ -24,21 +22,19 @@ export class MissingEnvError extends Error {
   }
 }
 
-/**
- * Validate server environment. Throws MissingEnvError listing everything that
- * is absent, so operators fix config in one round-trip.
- */
 export function loadAdminConfig(env: Record<string, string | undefined> = process.env): AdminEnvConfig {
   const missing: string[] = []
-  if (!env.FIREBASE_PROJECT_ID) missing.push('FIREBASE_PROJECT_ID')
-  if (!env.FIREBASE_SERVICE_ACCOUNT_PATH && !env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+  const emulator = Boolean(env.FIRESTORE_EMULATOR_HOST)
+
+  if (!emulator && !env.FIREBASE_PROJECT_ID) missing.push('FIREBASE_PROJECT_ID')
+  if (!emulator && !env.FIREBASE_SERVICE_ACCOUNT_PATH && !env.FIREBASE_SERVICE_ACCOUNT_JSON) {
     missing.push('FIREBASE_SERVICE_ACCOUNT_PATH or FIREBASE_SERVICE_ACCOUNT_JSON')
   }
-  if (!env.ILMU_API_KEY) missing.push('ILMU_API_KEY')
+  // ILMU is a Phase 06 concern — not required in Phase 02.
   if (missing.length > 0) throw new MissingEnvError(missing)
 
   return {
-    firebaseProjectId: env.FIREBASE_PROJECT_ID!,
+    firebaseProjectId: env.FIREBASE_PROJECT_ID || 'campusflow-demo',
     serviceAccountPath: env.FIREBASE_SERVICE_ACCOUNT_PATH,
     serviceAccountJson: env.FIREBASE_SERVICE_ACCOUNT_JSON,
     ilmu: {

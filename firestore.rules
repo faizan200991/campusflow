@@ -1,9 +1,133 @@
 rules_version = '2';
 
-// CampusFlow Firestore rules — Phase 01 placeholder baseline.
-// Phase 02 will replace these with the full multi-tenant security model.
+// CampusFlow — multi-tenant Firestore security rules (Phase 02).
+//
+// Model:
+//  - organizations/{orgId}/members/{uid} holds role: owner|manager|staff.
+//  - Default deny; only explicitly listed exceptions below.
+//  - Trusted backend (Admin SDK) bypasses these rules — equivalent checks are
+//    enforced in server/lib/api/middleware.ts.
+//  - Demo isolation: demo orgs live in the same collections but demo sessions
+//    are provisioned via demoSessions/{sessionId}; clients can never write
+//    membership docs, so they cannot join a demo org themselves.
+
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ── Helpers ────────────────────────────────────────────────────────────
+    function isSignedIn() {
+      return request.auth != null
+    }
+
+    function isAnonymous() {
+      return isSignedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous'
+    }
+
+    function memberRole(orgId) {
+      return get(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid)).data.role
+    }
+
+    function isMember(orgId) {
+      return isSignedIn() && exists(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid))
+    }
+
+    function hasRole(orgId, allowed) {
+      return isMember(orgId) && memberRole(orgId) in allowed
+    }
+
+    function isOwner(orgId) { return hasRole(orgId, ['owner']) }
+    function isOwnerOrManager(orgId) { return hasRole(orgId, ['owner', 'manager']) }
+    function isOrgStaff(orgId) { return hasRole(orgId, ['owner', 'manager', 'staff']) }
+
+    // ── users ──────────────────────────────────────────────────────────────
+    match /users/{userId} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      // Self-service profile creation with minimal fields only.
+      allow create: if isSignedIn() && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'createdAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 80;
+      allow update, delete: if false; // via trusted backend only
+    }
+
+    // ── organizations ──────────────────────────────────────────────────────
+    match /organizations/{orgId} {
+      allow read: if isMember(orgId); // org profile is member-visible
+      allow write: if false; // created/provisioned via trusted backend only
+
+      // Membership docs: never writable by clients (no self-promotion).
+      match /members/{userId} {
+        allow read: if isMember(orgId);
+        allow write: if false;
+      }
+
+      // ── campaigns ────────────────────────────────────────────────────────
+      match /campaigns/{campaignId} {
+        // Published campaigns are publicly readable (sanitized storefront data only).
+        allow read: if resource.data.status == 'published' || isOrgStaff(orgId);
+        allow create, update, delete: if false; // via trusted backend only
+
+        // ── products: public for published campaigns, staff can read all ──
+        // (products live under campaigns in the storefront projection; the
+        //  canonical products collection below is staff-only for details.)
+      }
+
+      // ── products (canonical; contains pricing) ───────────────────────────
+      match /products/{productId} {
+        allow read: if isOrgStaff(orgId) ||
+          (isSignedIn() &&
+           get(/databases/$(database)/documents/organizations/$(orgId)/campaigns/$(resource.data.campaignId)).data.status == 'published');
+        allow write: if false; // trusted backend only
+      }
+
+      // ── inventory: staff-only reads; all writes via trusted backend ─────
+      match /inventory/{inventoryId} {
+        allow read: if isOrgStaff(orgId);
+        allow write: if false; // clients must never modify stock or prices
+      }
+
+      // ── orders: strictly private ─────────────────────────────────────────
+      match /orders/{orderId} {
+        // Staff can list/read orders for operations; customers can read ONLY
+        // their own order doc. Public listing of orders is impossible.
+        allow read: if isOrgStaff(orgId) ||
+          (isSignedIn() && resource.data.customerUid == request.auth.uid);
+        allow create: if false; // creation goes through the trusted API transaction
+        allow update, delete: if false; // status changes via trusted API only
+      }
+
+      // ── payments / collectionEvents / auditEvents: staff read-only ──────
+      match /payments/{paymentId} {
+        allow read: if isOwnerOrManager(orgId);
+        allow write: if false;
+      }
+      match /collectionEvents/{eventId} {
+        allow read: if isOrgStaff(orgId);
+        allow write: if false;
+      }
+      match /auditEvents/{eventId} {
+        allow read: if isOwner(orgId);
+        allow write: if false;
+      }
+
+      // ── importSessions (Phase 06 working docs) ──────────────────────────
+      match /importSessions/{sessionId} {
+        allow read, write: if isOwnerOrManager(orgId);
+      }
+
+      // ── idempotency records: never client-accessible ─────────────────────
+      match /idempotency/{key} {
+        allow read, write: if false;
+      }
+    }
+
+    // ── demoSessions: read-only marker docs; data isolation via trusted backend
+    match /demoSessions/{sessionId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // ── Default deny for everything else ───────────────────────────────────
     match /{document=**} {
       allow read, write: if false;
     }
