@@ -56,6 +56,24 @@ Both emulator suites therefore run with `// @vitest-environment node`. With the 
 environment, Firestore transaction concurrency behaves correctly. This is documented in
 the test files and here.
 
+## Test count reconciliation (Part A, Phase 04)
+
+The Phase 03 session report stated "26 emulator tests" - that was an error. The actual,
+reconciled breakdown (verified by running `npx vitest run tests/rules tests/integration`):
+
+| Suite | Tests |
+|---|---|
+| Firestore security rules (tests/rules/) | 8 |
+| Order-transaction integration (tests/integration/orders.test.ts) | 10 |
+| Storefront vertical integration (tests/integration/storefront.test.ts) | 4 |
+| **Total emulator tests** | **22** |
+
+These are **service-level integration tests** executed against the Firebase emulators via
+the real service layer - they are NOT browser-driven end-to-end tests. No browser-automated
+test existed as of Phase 03; browser verification was manual DOM inspection (disclosed).
+Phase 04 adds 3 more service-level integration tests (tests/integration/admin.test.ts),
+bringing the emulator total to **25**.
+
 ## Phase 03 additions
 
 **Unit tests:** 42 passed / 22 skipped (`npm test`) — includes cart logic suite
@@ -78,6 +96,17 @@ passing (26/26 with the storefront suite — 22 total file count includes skips)
 ✅ `tsc -b` clean; Vite build succeeds (~190 kB JS gzip ~60 kB, ~18 kB CSS).
 No server-only credentials in the client bundle (Admin SDK lives exclusively under
 `server/` and `api/`, never imported by `src/`).
+
+## Phase 04 additions
+
+**Unit tests:** 42 passed / 25 skipped (`npm test`) - 67 total discovered.
+**Emulator suites:** 25/25 passed - 8 rules + 10 transactions + 4 storefront + 3 ERP
+services (order listing with campaign titles and totals, dashboard KPI financial
+definitions, atomic inventory adjustment with audit trail and negative/reason guards).
+**Build:** pass; **TypeScript:** clean; **Lint:** 0 errors.
+**Real QR generation:** implemented with the `qrcode` library (client-side, no external
+service); regeneration produces a NEW QR (new credential), old credentials fail the hash
+comparison (covered by the credential-rotation integration test).
 
 ## Live-cloud (real `campusflow-web` project) verification
 

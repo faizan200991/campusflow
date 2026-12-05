@@ -37,6 +37,12 @@ and swaps rollup's loader for the WASM variant from `@rollup/wasm-node`. On
 unaffected machines the script is a no-op. This is a local tooling workaround only;
 it does not alter application behavior.
 
+## Phase 04 Notes
+
+- qrcode (MIT): client-side QR generation for collection codes and campaign sharing.
+- recharts (MIT): dashboard charts.
+- No admin UI component library was added; ERP tables/forms use the existing primitives.
+
 ## Phase 03 Notes
 
 - No new runtime dependencies were introduced in Phase 03; cart state uses React Context,

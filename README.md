@@ -9,7 +9,7 @@ Built for the ILMUcode: Jom Bina Hackathon by YTL AI Labs.
 
 ## Status
 
-**Phase 03 (Public Storefront, Cart & Secure Checkout) complete.** Current capabilities:
+**Phase 04 (Administrative ERP) complete.** Current capabilities:
 
 - Administrator authentication (email/password, reset, sessions) + anonymous guest identity
 - Multi-organization membership model with role-based access control (owner/manager/staff)
@@ -20,8 +20,12 @@ Built for the ILMUcode: Jom Bina Hackathon by YTL AI Labs.
 - Firebase emulators + seed/provisioning scripts; local API dev server
 - Public storefront: campaign discovery, WhatsApp-shareable shop pages, product
   variants/customizations, persistent cart, guest checkout, order confirmation,
-  token-authorized order tracking with collection-code recovery
-- 64 tests: 42 unit + 8 security-rules + 14 transaction-integration (emulator-verified)
+  token-authorized order tracking with scannable QR collection codes
+- Administrative ERP: overview dashboard with real KPIs and charts, campaign
+  management with publish/WhatsApp sharing, product/variant management, order
+  operations (filters, detail drawer, valid status transitions, CSV export),
+  inventory adjustments with audit trail, payment queues, settings
+- 67 tests: 42 unit + 25 emulator (8 security-rules, 17 service-level integration)
 
 See `docs/FIREBASE_SETUP.md` for exact configuration steps, `docs/STOREFRONT_USER_GUIDE.md`
 for the student ordering flow, and `docs/TEST_RESULTS.md` for the verified-vs-unverified matrix.

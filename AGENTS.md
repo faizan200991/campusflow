@@ -8,6 +8,16 @@ CampusFlow — Intelligent Campus Commerce & Operations. ILMUcode: Jom Bina Hack
 (YTL AI Labs). Full context: `docs/PROJECT_SPECIFICATION.md`; current state:
 `docs/IMPLEMENTATION_STATUS.md`.
 
+## Phase 04 Additions
+
+- ERP pages poll /api/admin* every 20s - document polling as polling, never "realtime push".
+- Financial definitions: gross/outstanding EXCLUDE cancelled orders; verified is not bank-
+  settled; never display profit (no cost data exists).
+- Inventory adjustments must go through adjustInventory (atomic + audit trail + reason).
+- Order status changes only via valid transitions (shared/domain/status.ts); collection is
+  NEVER set through the generic fulfillment update - it uses credential verification.
+- Test counts: report exact per-suite numbers; service-level integration is not browser e2e.
+
 ## Phase 03 Additions
 
 - Public catalog reads go through `server/services/public-catalog.ts` — never expose
