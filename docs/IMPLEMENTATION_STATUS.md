@@ -89,9 +89,7 @@ Last updated: Phase 02 completion (2026-12-05).
 - Phase 04: admin campaign/product/order/inventory/payment UI
 - Phase 05: fulfillment pipeline UI, QR collection desk, tracking page, analytics
 - Phase 06: ILMU Order Intelligence (live integration + fallback parser)
-- Phase 07: judge demo environment
-- Phase 08: accessibility/UX refinement
-- Phase 09: Playwright E2E, deployment
+- Phase 09: full pilot onboarding, deep browser E2E coverage, live-cloud verification
 
 ## ⚠️ Unresolved / Known Limitations
 

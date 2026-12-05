@@ -132,6 +132,23 @@ numbers kept as distinct customers; Customer B's amendment flagged; "same as C" 
 ambiguous with no invented data. The fallback parser remains fully tested and is used
 automatically when the key is absent or the API fails.
 
+## Phase 07+08 additions
+
+**Browser E2E (Playwright, real Chromium):** 6 passed / 0 failed (`npx playwright test`,
+against the dev stack with emulator env). Covers: home page discovery + demo entry,
+campaigns filters, empty-cart checkout state, unauthenticated admin redirect, demo page
+content, and a 360px no-horizontal-overflow check. The overflow check **caught a real
+bug** (107px header overflow at 360px) - fixed by collapsing Track/Admin nav items on
+small screens; re-verified at 0px overflow.
+
+**Unit tests:** 51 passed / 30 skipped (`npm test`) - 81 discovered.
+**Emulator suites:** 30/30 passed (8 rules + 22 service integration).
+**Production build:** pass; **TypeScript strict:** clean; **Lint:** 0 errors.
+**ILMU live inference:** verified (ilmu-mini-v3.3, 2026-12-05).
+
+Verification tiers used throughout: service-integration (emulator), security-rules
+(emulator), browser E2E (Playwright), DOM inspection (manual), live cloud (not yet).
+
 ## Live-cloud (real `campusflow-web` project) verification
 
 **NOT executed.** No live-cloud read/write, authentication or rules deployment has been

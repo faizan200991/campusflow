@@ -8,6 +8,17 @@ CampusFlow — Intelligent Campus Commerce & Operations. ILMUcode: Jom Bina Hack
 (YTL AI Labs). Full context: `docs/PROJECT_SPECIFICATION.md`; current state:
 `docs/IMPLEMENTATION_STATUS.md`.
 
+## Phase 07+08 Additions
+
+- Demo organizations are `demo-org-*` prefixed with `isDemo: true`; demo admins have no
+  other memberships. Judge tokens (base64url) own sessions; sessions expire (4h TTL).
+- Import provenance lives in dedicated order fields (`importSessionId`, `importedByAdminUid`)
+  - never overload customerContact.
+- Playwright tests live in `tests/e2e/` (excluded from tsc projects); run via
+  `npx playwright test` with emulators up. New UI must pass the 360px overflow check.
+- Docs tiers: service-integration / security-rules / browser E2E / DOM inspection /
+  live cloud - never conflate them.
+
 ## Phase 05+06 Additions
 
 - Fulfillment/collection/analytics aggregations must be org-wide scoped; never derive

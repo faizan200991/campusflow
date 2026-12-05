@@ -62,6 +62,11 @@ Import approved rows through the transactional order service (real prices from F
 inventory reservation, references, credentials). Row-level idempotency keys scoped to
 (admin, session, row). Per-row success/failure results. Auth: intelligence:use.
 
+### POST/GET/DELETE /api/demo (Phase 07)
+Judge sandbox: POST provisions an isolated demo workspace (rate-limited, bounded);
+GET validates/resumes a judge token session; DELETE cleans up (recursive demo-org
+deletion + auth user removal, token-required). No authentication - public judge entry.
+
 ### GET /api/health
 Unauthenticated liveness probe. → `{ ok: true, service: "campusflow-api", phase: "..." }`
 

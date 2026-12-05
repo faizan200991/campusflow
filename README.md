@@ -9,7 +9,7 @@ Built for the ILMUcode: Jom Bina Hackathon by YTL AI Labs.
 
 ## Status
 
-**Phase 05+06 (Operational Intelligence & ILMU Order Intelligence) complete.** Current capabilities:
+**Phase 07+08 (Judge Demo & Final Completion) complete.** All 11 ERP modules functional. Current capabilities:
 
 - Administrator authentication (email/password, reset, sessions) + anonymous guest identity
 - Multi-organization membership model with role-based access control (owner/manager/staff)
@@ -31,9 +31,12 @@ Built for the ILMUcode: Jom Bina Hackathon by YTL AI Labs.
   duplicate rejection, history
 - Analytics: org-wide scoped aggregations, trends, demand rankings, campaign
   comparison, CSV/print
-- Order Intelligence: ILMU-powered (or deterministic fallback) WhatsApp message
-  extraction with an editable review table and secure transactional import
-- 81 tests: 51 unit + 30 emulator (8 security-rules, 22 service-level integration)
+- Order Intelligence: ILMU-powered (ilmu-mini-v3.3, live-verified) or deterministic
+  fallback WhatsApp extraction with a 5-stage review workflow and secure transactional import
+- Interactive judge demo: isolated per-session workspaces with fictional labeled campaigns,
+  real storefront + ERP walkthrough, self-service cleanup (/demo)
+- Browser E2E: Playwright/Chromium suite including responsive overflow checks
+- 87 tests: 51 unit + 30 emulator (8 security-rules, 22 service integration) + 6 browser E2E
 
 See `docs/FIREBASE_SETUP.md` for exact configuration steps, `docs/STOREFRONT_USER_GUIDE.md`
 for the student ordering flow, and `docs/TEST_RESULTS.md` for the verified-vs-unverified matrix.

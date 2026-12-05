@@ -37,6 +37,11 @@ and swaps rollup's loader for the WASM variant from `@rollup/wasm-node`. On
 unaffected machines the script is a no-op. This is a local tooling workaround only;
 it does not alter application behavior.
 
+## Phase 07+08 Notes
+
+- @playwright/test (Apache-2.0): browser E2E testing (Chromium).
+- html5-qrcode remains the only camera/QR scanning dependency.
+
 ## Phase 05+06 Notes
 
 - html5-qrcode (Apache-2.0): camera-based QR scanning in the Collection desk.

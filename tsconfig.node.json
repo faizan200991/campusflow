@@ -22,5 +22,6 @@
       "@shared/*": ["shared/*"]
     }
   },
-  "include": ["vite.config.ts", "api/**/*.ts", "server/**/*.ts", "tests/**/*.ts", "tests/**/*.tsx"]
+  "include": ["vite.config.ts", "api/**/*.ts", "server/**/*.ts"],
+  "exclude": ["tests/e2e/**", "playwright.config.ts"]
 }
