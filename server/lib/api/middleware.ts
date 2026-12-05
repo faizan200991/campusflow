@@ -80,8 +80,10 @@ export function sendError(res: VercelResponse, error: unknown, reqId: string): v
     message = error.message
   }
   // Non-HttpError in production → generic message; log server-side only.
+  // Never log request URLs: tracking links and other bearer credentials must
+  // not end up in logs.
   if (!(error instanceof HttpError) && !(error instanceof z.ZodError)) {
-    console.error(`[${reqId}]`, error)
+    console.error(`[${reqId}]`, error instanceof Error ? error.message : error)
   }
 
   const body: ApiErrorBody = { ok: false, error: { code, message }, requestId: reqId }

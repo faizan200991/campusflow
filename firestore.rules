@@ -115,6 +115,12 @@ service cloud.firestore {
         allow read, write: if isOwnerOrManager(orgId);
       }
 
+      // ── inventoryAdjustments: audit trail, staff read-only ──────────────
+      match /inventoryAdjustments/{adjustmentId} {
+        allow read: if isOrgStaff(orgId);
+        allow write: if false; // trusted backend only
+      }
+
       // ── idempotency records: never client-accessible ─────────────────────
       match /idempotency/{key} {
         allow read, write: if false;

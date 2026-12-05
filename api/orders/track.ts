@@ -16,6 +16,11 @@ import { z } from 'zod'
  * Rate limited against token brute-force.
  */
 export default withApi(async (req, res, reqId) => {
+  // Tracking links are confidential bearer credentials: never cached, never leaked
+  // via Referrer, no framing.
+  res.setHeader('Cache-Control', 'no-store, max-age=0')
+  res.setHeader('Referrer-Policy', 'no-referrer')
+  res.setHeader('X-Frame-Options', 'DENY')
   assertMethod(req, ['GET', 'POST'])
   const token = req.url?.match(/track\/([A-Za-z0-9_-]+)/)?.[1] ?? req.query?.token
   const tokenSchema = z.string().min(20).max(80)
