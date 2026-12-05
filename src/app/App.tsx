@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { PublicLayout } from '@/components/layouts/PublicLayout'
 import { AdminLayout } from '@/components/layouts/AdminLayout'
@@ -5,23 +6,42 @@ import { routes } from '@/app/routes'
 import { PlaceholderPage } from '@/components/shared/PlaceholderPage'
 import { ProtectedRoute } from '@/features/auth/ProtectedRoute'
 import { LoginPage } from '@/features/auth/LoginPage'
+import { HomePage } from '@/features/storefront/HomePage'
+import { CampaignsPage } from '@/features/storefront/CampaignsPage'
+import { ShopPage } from '@/features/storefront/ShopPage'
+import { CheckoutPage, OrderConfirmationView, type CheckoutResult } from '@/features/storefront/CheckoutPage'
+import { OrderTrackingPage } from '@/features/storefront/OrderTrackingPage'
 
 /**
- * Phase 01 route map. Every admin/public feature page is a clearly labeled
- * development placeholder; real feature modules arrive in later phases.
+ * Route map. Admin pages remain Phase 01/02 placeholders; the public
+ * storefront (Phase 03) is implemented end-to-end.
  */
 export default function App() {
+  const [checkoutResult, setCheckoutResult] = useState<CheckoutResult | null>(null)
+
   return (
     <Routes>
       <Route element={<PublicLayout />}>
-        <Route path="/" element={<PlaceholderPage route={routes.home} />} />
-        <Route path="/campaigns" element={<PlaceholderPage route={routes.campaigns} />} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/campaigns" element={<CampaignsPage />} />
         <Route
           path="/shop/:organizationSlug/:campaignSlug"
-          element={<PlaceholderPage route={routes.shop} />}
+          element={<ShopPage />}
         />
-        <Route path="/checkout" element={<PlaceholderPage route={routes.checkout} />} />
-        <Route path="/order/:trackingToken" element={<PlaceholderPage route={routes.orderTracking} />} />
+        <Route
+          path="/checkout"
+          element={
+            checkoutResult ? (
+              <OrderConfirmationView result={checkoutResult} />
+            ) : (
+              <CheckoutPage onSuccess={setCheckoutResult} />
+            )
+          }
+        />
+        {/* Confirmation route variant after refresh: redirect to tracking-less home */}
+        <Route path="/checkout/success" element={<Navigate to="/" replace />} />
+        <Route path="/order/track" element={<PlaceholderPage route={{ ...routes.orderTracking, title: 'Track an Order', plannedFor: 'Paste your tracking link below', status: 'placeholder' }} />} />
+        <Route path="/order/:trackingToken" element={<OrderTrackingPage />} />
         <Route path="/login" element={<LoginPage />} />
       </Route>
 

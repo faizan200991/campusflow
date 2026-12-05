@@ -74,7 +74,11 @@ async function main() {
       actorUid: uid,
     })
     campaignId = created.campaignId
-    await firestore.doc(`organizations/${orgId}/campaigns/${campaignId}`).update({ status: 'published' })
+    await firestore.doc(`organizations/${orgId}/campaigns/${campaignId}`).update({
+      status: 'published',
+      category: 'Food',
+      collectionInfo: 'Collection at Demo Block C, 12:00pm–3:00pm (MYT)',
+    })
     console.log(`[seed] Created + published campaign ${campaignId}`)
   }
 

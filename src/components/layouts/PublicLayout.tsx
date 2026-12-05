@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { NavLink, Outlet, Link } from 'react-router-dom'
-import { LayoutGrid, Store } from 'lucide-react'
+import { LayoutGrid, Store, ShoppingCart, ScanLine } from 'lucide-react'
 import { cn } from '@/utils/cn'
 import { Logo } from '@/components/shared/Logo'
+import { CartDrawer } from '@/features/storefront/CartDrawer'
 
 const navLinks = [
   { to: '/', label: 'Home', end: true },
@@ -13,6 +15,7 @@ const navLinks = [
  * Phase 03 and mounts inside this layout.
  */
 export function PublicLayout() {
+  const [cartOpen, setCartOpen] = useState(false)
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -38,6 +41,14 @@ export function PublicLayout() {
                 {link.label}
               </NavLink>
             ))}
+            <Link
+              to="/order/track"
+              className="hidden items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 sm:flex"
+            >
+              <ScanLine className="h-4 w-4" aria-hidden />
+              Track
+            </Link>
+            <CartButton onOpen={() => setCartOpen(true)} />
             <NavLink
               to="/admin/overview"
               className={({ isActive }) =>
@@ -56,6 +67,8 @@ export function PublicLayout() {
         </div>
       </header>
 
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <Outlet />
       </main>
@@ -70,5 +83,27 @@ export function PublicLayout() {
         </div>
       </footer>
     </div>
+  )
+}
+
+import { useCart } from '@/features/storefront/CartProvider'
+
+function CartButton({ onOpen }: { onOpen: () => void }) {
+  const { itemCount } = useCart()
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="relative flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+      aria-label={`Open cart, ${itemCount} item${itemCount === 1 ? '' : 's'}`}
+    >
+      <ShoppingCart className="h-4 w-4" aria-hidden />
+      Cart
+      {itemCount > 0 && (
+        <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-700 px-1 text-[10px] font-semibold text-white">
+          {itemCount}
+        </span>
+      )}
+    </button>
   )
 }
