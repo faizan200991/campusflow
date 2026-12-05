@@ -127,6 +127,11 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ── trackingTokens: opaque token→order mapping, trusted API only ───────
+    match /trackingTokens/{token} {
+      allow read, write: if false;
+    }
+
     // ── Default deny for everything else ───────────────────────────────────
     match /{document=**} {
       allow read, write: if false;

@@ -31,6 +31,79 @@ export const organizationResponseSchema = z.object({
   createdAt: z.number(),
 })
 
+// ── Public catalog (storefront) ─────────────────────────────────────────────
+
+export const publicVariantSchema = z.object({
+  variantId: z.string().min(1),
+  name: z.string().min(1),
+  priceSen: z.number().int().nonnegative(),
+  availableQuantity: z.number().int().nonnegative().nullable(),
+})
+
+export const publicProductSchema = z.object({
+  productId: z.string().min(1),
+  name: z.string().min(1),
+  description: z.string().nullable(),
+  customizable: z.boolean(),
+  variants: z.array(publicVariantSchema).min(1),
+})
+export type PublicProduct = z.infer<typeof publicProductSchema>
+
+export const publicCampaignSchema = z.object({
+  organizationId: z.string().min(1),
+  organizationName: z.string().min(1),
+  organizationSlug: z.string().min(1),
+  university: z.string().nullable(),
+  campaignId: z.string().min(1),
+  slug: z.string().min(1),
+  title: z.string().min(1),
+  description: z.string().nullable(),
+  category: z.string().nullable(),
+  startsAt: z.number().nullable(),
+  endsAt: z.number().nullable(),
+  collectionInfo: z.string().nullable(),
+  startingPriceSen: z.number().int().nonnegative().nullable(),
+})
+export type PublicCampaign = z.infer<typeof publicCampaignSchema>
+
+export const catalogDetailResponseSchema = z.object({
+  campaign: publicCampaignSchema,
+  products: z.array(publicProductSchema).nullable(),
+})
+
+export const catalogListResponseSchema = z.object({
+  campaigns: z.array(publicCampaignSchema),
+})
+
+// ── Order tracking (token-authorized) ───────────────────────────────────────
+
+export const trackedOrderSchema = z.object({
+  reference: z.string().min(1),
+  organizationName: z.string().min(1),
+  campaignTitle: z.string().min(1),
+  items: z.array(
+    z.object({
+      productName: z.string(),
+      variantName: z.string(),
+      quantity: z.number().int().positive(),
+      lineTotalSen: z.number().int().nonnegative(),
+      customization: z.string().optional(),
+    }),
+  ),
+  totalSen: z.number().int().nonnegative(),
+  paymentStatus: z.enum(['unpaid', 'paid', 'refunded']),
+  fulfillmentStatus: z.enum(['pending', 'confirmed', 'preparing', 'ready', 'collected', 'cancelled']),
+  createdAt: z.number(),
+  collectedAt: z.number().nullable(),
+  collectionCredential: z.string().nullable(),
+})
+export type TrackedOrder = z.infer<typeof trackedOrderSchema>
+
+export const trackResponseSchema = z.object({ order: trackedOrderSchema })
+export const regenerateCredentialResponseSchema = z.object({
+  collectionCredential: z.string().min(1),
+})
+
 // ── Order creation (checkout) ───────────────────────────────────────────────
 
 export const createOrderRequestSchema = z.object({
@@ -102,6 +175,10 @@ export const createCampaignRequestSchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   startsAt: z.number().int().positive().optional(),
   endsAt: z.number().int().positive().optional(),
+  /** Public storefront category (e.g. Food, Merchandise) — display only. */
+  category: z.string().max(80).optional(),
+  /** Collection instructions shown publicly (location/time). */
+  collectionInfo: z.string().max(200).optional(),
 })
 
 export const campaignActionRequestSchema = z.object({

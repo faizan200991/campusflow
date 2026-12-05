@@ -15,6 +15,8 @@ export interface CreateCampaignParams {
   slug: string
   startsAt?: number
   endsAt?: number
+  category?: string
+  collectionInfo?: string
   actorUid: string
 }
 
@@ -40,6 +42,8 @@ export async function createCampaign(params: CreateCampaignParams): Promise<{ ca
     status: 'draft',
     startsAt: params.startsAt ?? null,
     endsAt: params.endsAt ?? null,
+    category: params.category ?? null,
+    collectionInfo: params.collectionInfo ?? null,
     orderCounter: 0,
     createdBy: params.actorUid,
     createdAt: Date.now(),

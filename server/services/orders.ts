@@ -41,7 +41,8 @@ interface OrderResult {
   orderId: string
   reference: string
   trackingToken: string
-  collectionCredentialHash: string
+  /** Plaintext collection credential — returned ONCE at creation, never stored. */
+  collectionCredential: string
   totalSen: number
   paymentStatus: PaymentStatus
   fulfillmentStatus: FulfillmentStatus
@@ -88,7 +89,7 @@ export async function createOrder(params: CreateOrderParams): Promise<OrderResul
           orderId: data.orderId,
           reference: order.reference,
           trackingToken: order.trackingToken,
-          collectionCredentialHash: '',
+          collectionCredential: '',
           totalSen: order.totalSen,
           paymentStatus: order.paymentStatus,
           fulfillmentStatus: order.fulfillmentStatus,
@@ -119,7 +120,7 @@ export async function createOrder(params: CreateOrderParams): Promise<OrderResul
           orderId: data.orderId,
           reference: order.reference,
           trackingToken: order.trackingToken,
-          collectionCredentialHash: '',
+          collectionCredential: '',
           totalSen: order.totalSen,
           paymentStatus: order.paymentStatus,
           fulfillmentStatus: order.fulfillmentStatus,
@@ -246,11 +247,20 @@ export async function createOrder(params: CreateOrderParams): Promise<OrderResul
     // 6. Idempotency record scoped to (uid, key).
     tx.set(idempotencyRef, { orderId: orderRef.id, createdAt: Date.now() })
 
+    // 7. Tracking-token index for token-authorized public order tracking.
+    // The mapping doc itself contains no customer data; resolving it requires
+    // the secret token, and tracking.ts re-verifies the token against the order.
+    tx.set(firestore.doc(`trackingTokens/${trackingToken}`), {
+      organizationId: org,
+      orderId: orderRef.id,
+      createdAt: Date.now(),
+    })
+
     return {
       orderId: orderRef.id,
       reference,
       trackingToken,
-      collectionCredentialHash,
+      collectionCredential,
       totalSen,
       paymentStatus: 'unpaid' as PaymentStatus,
       fulfillmentStatus: 'pending' as FulfillmentStatus,
@@ -258,15 +268,15 @@ export async function createOrder(params: CreateOrderParams): Promise<OrderResul
     }
   })
 
-  // Note: the plaintext collection credential is returned to the caller only at
-  // creation time and never stored; only its SHA-256 hash persists. Because the
-  // credential is random per order and only its hash is stored, returning the
-  // hash here is harmless — but we return '' for consistency with retries.
+  // The plaintext collection credential is returned to the caller ONLY at
+  // creation time and never stored; only its SHA-256 hash persists. For an
+  // idempotent retry (duplicate), the credential is NOT re-exposed — the
+  // customer regenerates it through the tracking-token flow instead.
   return {
     orderId: result.orderId,
     reference: result.reference,
     trackingToken: result.trackingToken,
-    collectionCredentialHash: result.duplicate ? '' : result.collectionCredentialHash,
+    collectionCredential: result.duplicate ? '' : result.collectionCredential,
     totalSen: result.totalSen,
     paymentStatus: result.paymentStatus,
     fulfillmentStatus: result.fulfillmentStatus,

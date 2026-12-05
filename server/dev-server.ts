@@ -25,6 +25,8 @@ interface RouteEntry {
 const routes: RouteEntry[] = [
   { pattern: /^\/api\/health$/, modulePath: '../api/health.ts' },
   { pattern: /^\/api\/auth\/context$/, modulePath: '../api/auth/context.ts' },
+  { pattern: /^\/api\/catalog\/?$/, modulePath: '../api/catalog/index.ts' },
+  { pattern: /^\/api\/orders\/track\/[A-Za-z0-9_-]+$/, modulePath: '../api/orders/track.ts' },
   { pattern: /^\/api\/campaigns\/?$/, modulePath: '../api/campaigns/index.ts' },
   { pattern: /^\/api\/products\/?$/, modulePath: '../api/products/index.ts' },
   { pattern: /^\/api\/orders\/?$/, modulePath: '../api/orders/index.ts' },

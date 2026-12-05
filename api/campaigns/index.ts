@@ -37,6 +37,8 @@ export default withApi(async (req, res, reqId) => {
     slug: parsed.slug,
     startsAt: parsed.startsAt,
     endsAt: parsed.endsAt,
+    category: parsed.category,
+    collectionInfo: parsed.collectionInfo,
     actorUid: identity.uid,
   })
   await sendSuccess(res, result, reqId, 201)
