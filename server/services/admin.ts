@@ -109,7 +109,8 @@ export interface OverviewStats {
 }
 
 /** Dashboard KPIs. Cancelled orders are EXCLUDED from gross/outstanding value. */
-export async function getOverviewStats(organizationId: string, campaignId?: string): Promise<OverviewStats> {
+export async function getOverviewStats(organizationId: string, campaignId?: string, days?: number): Promise<OverviewStats> {
+  const cutoff = days ? Date.now() - days * 86_400_000 : 0
   const { firestore } = getAdminContext()
   const now = Date.now()
 
@@ -160,6 +161,7 @@ export async function getOverviewStats(organizationId: string, campaignId?: stri
       customerName?: string
     }
     if (campaignId && data.campaignId !== campaignId) continue
+    if (cutoff && (data.createdAt ?? 0) < cutoff) continue
     stats.totalOrders += 1
     const cancelled = data.fulfillmentStatus === 'cancelled'
     if (!cancelled) {

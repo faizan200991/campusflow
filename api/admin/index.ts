@@ -20,14 +20,14 @@ export default withApi(async (req, res, reqId) => {
 
   const url = req.url ?? ''
   if (url.includes('/api/admin/stats')) {
-    const query = z.object({ campaignId: z.string().max(80).optional() }).parse(req.query ?? {})
+    const query = z.object({ campaignId: z.string().max(80).optional(), days: z.coerce.number().int().min(1).max(365).optional() }).parse(req.query ?? {})
     if (!identity.email) throw errors.forbidden('Administrative data requires a staff account.')
     // Membership is checked inside requirePermission against the org of the stats
     // request; stats span the whole org, so we need an orgId — the client sends it.
     const orgSchema = z.object({ organizationId: z.string().min(1) })
     const org = orgSchema.parse(req.query ?? {})
     await requirePermission(identity.uid, org.organizationId, 'order:read')
-    const stats = await getOverviewStats(org.organizationId, query.campaignId)
+    const stats = await getOverviewStats(org.organizationId, query.campaignId, query.days)
     await sendSuccess(res, stats, reqId)
     return
   }
