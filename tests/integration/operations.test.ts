@@ -130,9 +130,9 @@ describe('collection desk (emulator)', () => {
     // Confirm collection for the paid order → then duplicate rejection.
     const confirmed = await confirmCollectionByCode(ORG, collectionCode, 'staff_desk')
     expect(confirmed.reference).toBe(preview.reference)
-    // Duplicate collection is rejected: after collection, the preview lookup no
-    // longer matches (collected orders are excluded) — the code is dead.
-    await expect(confirmCollectionByCode(ORG, collectionCode, 'staff_desk')).rejects.toThrow(/No order matches/)
+    // Duplicate collection is rejected with a meaningful message identifying
+    // the already-collected order (Phase 07 improvement).
+    await expect(confirmCollectionByCode(ORG, collectionCode, 'staff_desk')).rejects.toThrow(/has already been collected/)
 
     // History recorded.
     const history = await listCollectionHistory(ORG)
