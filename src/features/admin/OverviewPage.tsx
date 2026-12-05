@@ -46,19 +46,21 @@ export function OverviewPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [campaignFilter, setCampaignFilter] = useState('')
+  const [dateRange, setDateRange] = useState('')
 
   const load = useCallback(() => {
     if (!organizationId) return
     setLoading(true)
     setError(null)
+    const daysParam = dateRange ? `&days=${dateRange}` : ''
     adminGet<OverviewStats>(
-      `/admin/stats?organizationId=${organizationId}${campaignFilter ? `&campaignId=${campaignFilter}` : ''}`,
+      `/admin/stats?organizationId=${organizationId}${campaignFilter ? `&campaignId=${campaignFilter}` : ''}${daysParam}`,
       overviewStatsSchema,
     )
       .then(setStats)
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false))
-  }, [organizationId, campaignFilter])
+  }, [organizationId, campaignFilter, dateRange])
 
   useEffect(() => {
     load()
@@ -80,6 +82,18 @@ export function OverviewPage() {
         title="Overview"
         description="Live operational metrics for your organization."
         actions={
+          <div className="flex gap-2">
+          <Select
+            aria-label="Date range"
+            value={dateRange}
+            onChange={(event) => setDateRange(event.target.value)}
+            className="w-36"
+          >
+            <option value="">All time</option>
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+          </Select>
           <Select
             aria-label="Filter by campaign"
             value={campaignFilter}
@@ -93,6 +107,7 @@ export function OverviewPage() {
               return <option key={id} value={id}>{title}</option>
             })}
           </Select>
+          </div>
         }
       />
 

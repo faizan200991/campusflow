@@ -40,6 +40,7 @@ export function AdminOrdersPage() {
   const [detail, setDetail] = useState<AdminOrder | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [cancelTarget, setCancelTarget] = useState<AdminOrder | null>(null)
+  const [payMethod, setPayMethod] = useState<'cash' | 'transfer' | 'qr'>('cash')
 
   const load = useCallback(() => {
     if (!organizationId) return
@@ -276,8 +277,20 @@ export function AdminOrdersPage() {
                 </Button>
               ))}
               {isValidPaymentTransition(detail.paymentStatus, 'paid') && (
-                <Button size="sm" onClick={() => act(detail, { intent: 'verify-payment', method: 'cash' })}>
-                  Verify payment (cash)
+                <Select
+                  aria-label="Payment method"
+                  value={payMethod}
+                  onChange={(e) => setPayMethod(e.target.value as 'cash' | 'transfer' | 'qr')}
+                  className="w-32"
+                >
+                  <option value="cash">Cash</option>
+                  <option value="transfer">Transfer</option>
+                  <option value="qr">QR</option>
+                </Select>
+              )}
+              {isValidPaymentTransition(detail.paymentStatus, 'paid') && (
+                <Button size="sm" onClick={() => act(detail, { intent: 'verify-payment', method: payMethod })}>
+                  Verify payment
                 </Button>
               )}
               {isValidFulfillmentTransition(detail.fulfillmentStatus, 'cancelled') && (

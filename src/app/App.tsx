@@ -16,6 +16,10 @@ import { AdminCampaignsPage } from '@/features/admin/AdminCampaignsPage'
 import { AdminProductsPage } from '@/features/admin/AdminProductsPage'
 import { AdminOrdersPage } from '@/features/admin/AdminOrdersPage'
 import { AdminPaymentsPage, AdminSettingsPage } from '@/features/admin/AdminOpsPages'
+import { AdminFulfillmentPage } from '@/features/admin/AdminFulfillmentPage'
+import { AdminCollectionPage } from '@/features/admin/AdminCollectionPage'
+import { AdminAnalyticsPage } from '@/features/admin/AdminAnalyticsPage'
+import { AdminIntelligencePage } from '@/features/admin/AdminIntelligencePage'
 
 /**
  * Route map. Admin pages remain Phase 01/02 placeholders; the public
@@ -66,10 +70,10 @@ export default function App() {
         <Route path="orders" element={<AdminOrdersPage />} />
         <Route path="inventory" element={<AdminProductsPage inventoryMode />} />
         <Route path="payments" element={<AdminPaymentsPage />} />
-        <Route path="fulfillment" element={<PlaceholderPage route={routes.adminFulfillment} />} />
-        <Route path="collection" element={<PlaceholderPage route={routes.adminCollection} />} />
-        <Route path="intelligence" element={<PlaceholderPage route={routes.adminIntelligence} />} />
-        <Route path="analytics" element={<PlaceholderPage route={routes.adminAnalytics} />} />
+        <Route path="fulfillment" element={<AdminFulfillmentPage />} />
+        <Route path="collection" element={<AdminCollectionPage />} />
+        <Route path="intelligence" element={<AdminIntelligencePage />} />
+        <Route path="analytics" element={<AdminAnalyticsPage />} />
         <Route path="settings" element={<AdminSettingsPage />} />
       </Route>
 
