@@ -1,10 +1,17 @@
 /**
- * Firebase client-side boundary.
+ * Firebase client singleton with emulator support.
  *
- * Phase 01: no live credentials are required — when env vars are absent the
- * app runs in "not configured" mode and callers must handle a null handle.
- * Phase 02 wires real authentication and Firestore access through this module.
+ * - Configuration comes exclusively from VITE_FIREBASE_* env vars.
+ * - Emulator mode activates only when VITE_USE_FIREBASE_EMULATORS=true AND
+ *   the build is not production (import.meta.env.PROD). Production bundles
+ *   can never connect to the emulator by configuration accident.
+ * - When credentials are missing, `firebaseClientConfig` is null and the UI
+ *   shows a configuration-required state. No mock data substitution.
  */
+
+import { initializeApp, getApps, type FirebaseApp } from 'firebase/app'
+import { getAuth, connectAuthEmulator, type Auth } from 'firebase/auth'
+import { getFirestore, connectFirestoreEmulator, type Firestore } from 'firebase/firestore'
 
 export interface FirebaseClientConfig {
   apiKey: string
@@ -25,10 +32,48 @@ function readClientConfig(): FirebaseClientConfig | null {
     messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
     appId: env.VITE_FIREBASE_APP_ID,
   }
-  const complete = Object.values(values).every((value) => typeof value === 'string' && value.length > 0)
+  const complete = Object.values(values).every(
+    (value) => typeof value === 'string' && value.length > 0,
+  )
   return complete ? (values as FirebaseClientConfig) : null
 }
 
 export const firebaseClientConfig: FirebaseClientConfig | null = readClientConfig()
-
 export const isFirebaseConfigured = firebaseClientConfig !== null
+
+const emulatorRequested = import.meta.env.VITE_USE_FIREBASE_EMULATORS === 'true'
+/** Emulator connections are only allowed outside production builds. */
+export const useEmulator = emulatorRequested && !import.meta.env.PROD
+
+function getFirebaseApp(): FirebaseApp | null {
+  if (!firebaseClientConfig) return null
+  // initializeApp is idempotent per name; guard against HMR double-init.
+  return getApps().length > 0 ? getApps()[0]! : initializeApp(firebaseClientConfig)
+}
+
+let authInstance: Auth | null = null
+let firestoreInstance: Firestore | null = null
+
+export function getFirebaseAuth(): Auth | null {
+  const app = getFirebaseApp()
+  if (!app) return null
+  if (!authInstance) {
+    authInstance = getAuth(app)
+    if (useEmulator) {
+      connectAuthEmulator(authInstance, 'http://127.0.0.1:9099')
+    }
+  }
+  return authInstance
+}
+
+export function getFirebaseFirestore(): Firestore | null {
+  const app = getFirebaseApp()
+  if (!app) return null
+  if (!firestoreInstance) {
+    firestoreInstance = getFirestore(app)
+    if (useEmulator) {
+      connectFirestoreEmulator(firestoreInstance, '127.0.0.1', 8080)
+    }
+  }
+  return firestoreInstance
+}

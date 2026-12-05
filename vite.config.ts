@@ -16,4 +16,14 @@ export default defineConfig({
     include: ['tests/**/*.test.{ts,tsx}'],
     css: false,
   },
+  server: {
+    proxy: {
+      // Dev proxy: forward /api to the local API server (npm run api:dev).
+      // Never intercepted by the SPA fallback in production (see vercel.json).
+      '/api': {
+        target: 'http://localhost:3001',
+        changeOrigin: true,
+      },
+    },
+  },
 })

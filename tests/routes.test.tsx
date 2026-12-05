@@ -1,12 +1,25 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from '@/app/App'
+import { AuthProvider } from '@/features/auth/AuthProvider'
+
+// Route tests run without Firebase: simulate a project without credentials so
+// auth resolves immediately (no network, no emulator dependency).
+vi.mock('@/lib/firebase/client', () => ({
+  firebaseClientConfig: null,
+  isFirebaseConfigured: false,
+  useEmulator: false,
+  getFirebaseAuth: () => null,
+  getFirebaseFirestore: () => null,
+}))
 
 function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </MemoryRouter>,
   )
 }
@@ -19,14 +32,12 @@ describe('route rendering', () => {
     expect(screen.getByText(/Under construction/i)).toBeDefined()
   })
 
-  it('renders the admin ERP shell with grouped sidebar', () => {
+  it('shows a configuration-required state for protected routes without Firebase credentials', () => {
     renderAt('/admin/overview')
-    // Sidebar headings render twice (desktop + mobile sidebar)
-    expect(screen.getAllByText('Workspace').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('Operations').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('Intelligence').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('Order Intelligence').length).toBeGreaterThan(0)
-    expect(screen.getByText('View storefront')).toBeDefined()
+    // No credentials (mocked) → explicit config-required state, never a fake
+    // admin shell and never silent mock data.
+    expect(screen.queryByText('Workspace')).toBeNull()
+    expect(screen.getByText('Firebase configuration required')).toBeDefined()
   })
 
   it('routes unknown paths to the not-found placeholder', () => {
@@ -34,9 +45,9 @@ describe('route rendering', () => {
     expect(screen.getByText('Page Not Found')).toBeDefined()
   })
 
-  it('marks placeholder routes as under construction, not complete features', () => {
+  it('shows the configuration state instead of admin content on deep admin routes', () => {
     renderAt('/admin/intelligence')
-    expect(screen.getByText(/Under construction — Phase 01 placeholder/i)).toBeDefined()
-    expect(screen.getByText(/Phase 06/i)).toBeDefined()
+    expect(screen.getByText('Firebase configuration required')).toBeDefined()
+    expect(screen.queryByText(/Under construction — Phase 01 placeholder/i)).toBeNull()
   })
 })

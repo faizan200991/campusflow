@@ -3,6 +3,8 @@ import { PublicLayout } from '@/components/layouts/PublicLayout'
 import { AdminLayout } from '@/components/layouts/AdminLayout'
 import { routes } from '@/app/routes'
 import { PlaceholderPage } from '@/components/shared/PlaceholderPage'
+import { ProtectedRoute } from '@/features/auth/ProtectedRoute'
+import { LoginPage } from '@/features/auth/LoginPage'
 
 /**
  * Phase 01 route map. Every admin/public feature page is a clearly labeled
@@ -20,10 +22,18 @@ export default function App() {
         />
         <Route path="/checkout" element={<PlaceholderPage route={routes.checkout} />} />
         <Route path="/order/:trackingToken" element={<PlaceholderPage route={routes.orderTracking} />} />
-        <Route path="/login" element={<PlaceholderPage route={routes.login} />} />
+        <Route path="/login" element={<LoginPage />} />
       </Route>
 
-      <Route path="/admin" element={<AdminLayout />}>
+      {/* Admin routes are wrapped by ProtectedRoute; the layout renders inside it. */}
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute>
+            <AdminLayout />
+          </ProtectedRoute>
+        }
+      >
         <Route index element={<Navigate to="/admin/overview" replace />} />
         <Route path="overview" element={<PlaceholderPage route={routes.adminOverview} />} />
         <Route path="campaigns" element={<PlaceholderPage route={routes.adminCampaigns} />} />
