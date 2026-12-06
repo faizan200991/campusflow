@@ -97,7 +97,7 @@ export function AdminLayout() {
         <div className="px-3 pt-4">
           <OrganizationSwitcher />
         </div>
-        <nav className="flex-1 overflow-y-auto px-3 pb-4" aria-label="Admin navigation">
+        <nav className="sidebar-scroll flex-1 overflow-y-auto px-3 pb-4" aria-label="Admin navigation">
           <NavSection heading="Workspace" items={workspaceItems} />
           <NavSection heading="Operations" items={operationsItems} />
           <NavSection heading="Intelligence" items={intelligenceItems} />
