@@ -44,7 +44,7 @@ const DemoPage = lazy(() =>
 const DemoAdminPage = lazy(() =>
   import('@/features/demo/DemoPages').then((m) => ({ default: m.DemoAdminPage })))
 
-type CheckoutResult = import('@/features/storefront/CheckoutPage').CheckoutResult
+import type { CheckoutResult } from '@/features/storefront/CheckoutPage'
 
 /** Route-level suspense boundary. */
 function Lazy({ children }: { children: React.ReactNode }) {

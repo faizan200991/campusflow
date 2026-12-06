@@ -45,12 +45,13 @@ const dryRun = hasFlag('--dry-run')
 const cleanupOrgId = arg('--cleanup')
 const serviceAccountPath = arg('--service-account') ?? process.env.FIREBASE_SERVICE_ACCOUNT_PATH
 
-let app: App
+let app: App | null = null
 
 function initFromServiceAccount(saPath: string): { projectId: string } {
   const serviceAccount = JSON.parse(readFileSync(saPath, 'utf8'))
   process.env.FIREBASE_PROJECT_ID = serviceAccount.project_id
   app = initializeApp({ credential: cert(serviceAccount), projectId: serviceAccount.project_id }, 'seed-showcase')
+  void app // used implicitly via Firestore/Auth singletons
   return { projectId: serviceAccount.project_id }
 }
 
@@ -58,8 +59,6 @@ async function main() {
   const { getAdminContext } = await import('../server/lib/firebase/admin.js')
   const { createCampaign, createProduct } = await import('../server/services/catalog.js')
   const { createOrder, verifyPayment, updateFulfillmentStatus, cancelOrder } = await import('../server/services/orders.js')
-  const { getAuth, getFirestore } = await import('firebase-admin')
-
   // ── Cleanup mode ──────────────────────────────────────────────────────────
   if (cleanupOrgId) {
     if (!cleanupOrgId.startsWith('demo-showcase-')) {
@@ -80,6 +79,7 @@ async function main() {
     process.env.FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'campusflow-demo'
     const adminInit = await import('firebase-admin/app')
     app = adminInit.initializeApp({ projectId: process.env.FIREBASE_PROJECT_ID }, 'seed-showcase')
+    void app
     projectId = process.env.FIREBASE_PROJECT_ID
   } else {
     if (!confirmProduction && !dryRun) {
