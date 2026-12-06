@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet, Link } from 'react-router-dom'
-import { LayoutGrid, Store, ShoppingCart, ScanLine } from 'lucide-react'
+import { Store, ShoppingCart, ScanLine } from 'lucide-react'
 import { cn } from '@/utils/cn'
 import { Logo } from '@/components/shared/Logo'
 import { CartDrawer } from '@/features/storefront/CartDrawer'
@@ -48,22 +48,7 @@ export function PublicLayout() {
               <ScanLine className="h-4 w-4" aria-hidden />
               Track
             </Link>
-            {/* Admin link hidden below lg to prevent mobile nav overflow */}
             <CartButton onOpen={() => setCartOpen(true)} />
-            <NavLink
-              to="/admin/overview"
-              className={({ isActive }) =>
-                cn(
-                  'ml-2 hidden items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors lg:flex',
-                  isActive
-                    ? 'bg-brand-50 text-brand-800'
-                    : 'text-brand-700 hover:bg-brand-50',
-                )
-              }
-            >
-              <LayoutGrid className="h-4 w-4" aria-hidden />
-              Admin
-            </NavLink>
           </nav>
         </div>
       </header>
