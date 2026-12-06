@@ -24,6 +24,35 @@ A centralized, real-time platform with two sides sharing one authoritative datab
   payments, fulfillment, QR collection, analytics and AI-assisted order migration —
   all role-gated and backed by atomic Firestore transactions.
 
+## Screenshots
+
+**Student storefront**
+
+| | |
+|---|---|
+| ![Homepage](docs/screenshots/home.png) | ![Campaigns](docs/screenshots/campaigns.png) |
+| *Homepage with live campaigns* | *Campaign directory* |
+| ![Storefront](docs/screenshots/storefront.png) | ![Product customization](docs/screenshots/product.png) |
+| *Campaign storefront* | *Variants and customizations* |
+| ![Confirmation](docs/screenshots/confirmation.png) | |
+| *Order confirmation with QR* | |
+
+**Administrator ERP** *(showcase demo data)*
+
+| | |
+|---|---|
+| ![ERP Overview](docs/screenshots/erp-1.png) | ![ERP Orders](docs/screenshots/erp-2.png) |
+| *Overview dashboard with live KPIs* | *Orders management* |
+| ![ERP Fulfillment](docs/screenshots/erp-3.png) | ![ERP Analytics](docs/screenshots/erp-4.png) |
+| *Fulfillment workspace* | *Analytics* |
+
+**Mobile (390px)**
+
+| | | |
+|---|---|---|
+| ![Mobile home](docs/screenshots/mobile-home.png) | ![Mobile storefront](docs/screenshots/mobile-storefront.png) | ![Mobile tracking](docs/screenshots/mobile-tracking.png) |
+| *Homepage* | *Storefront* | *Order tracking* |
+
 ## System Flow
 
 ```
