@@ -37,12 +37,13 @@ export async function getAuthContext(uid: string): Promise<{
       .get()
     await collectMemberships(membershipSnapshots.docs, memberships)
   } catch {
-    // Index missing/not deployed yet — bounded direct scan (≤200 orgs).
+    // Index missing/not deployed yet — bounded direct scan (≤200 orgs), parallel.
     const orgsSnapshot = await firestore.collection('organizations').limit(200).get()
-    for (const orgDoc of orgsSnapshot.docs) {
-      const memberDoc = await orgDoc.ref.collection('members').doc(uid).get()
-      if (memberDoc.exists) await collectMemberships([memberDoc], memberships)
-    }
+    const checks = orgsSnapshot.docs.map((orgDoc) =>
+      orgDoc.ref.collection('members').doc(uid).get().then((m) => (m.exists ? [m] : [])),
+    )
+    const found = await Promise.all(checks)
+    await collectMemberships(found.flat(), memberships)
   }
 
   return { uid, email, isAnonymous, memberships }
@@ -53,22 +54,24 @@ async function collectMemberships(
   memberships: MembershipContext[],
 ): Promise<void> {
   const { firestore } = getAdminContext()
-  for (const doc of docs) {
-    const organizationId = doc.ref.parent?.parent?.id
-    if (!organizationId) continue
-    const role = doc.get('role')
-    if (role !== 'owner' && role !== 'manager' && role !== 'staff') continue
-    const orgSnap = await firestore.doc(`organizations/${organizationId}`).get()
-    if (!orgSnap.exists) continue
-    const org = orgSnap.data() as { name?: string; slug?: string; university?: string | null }
-    memberships.push({
-      organizationId,
-      organizationName: org.name ?? 'Organization',
-      organizationSlug: org.slug ?? '',
-      university: org.university ?? null,
-      role,
-    })
-  }
+  await Promise.all(
+    docs.map(async (doc) => {
+      const organizationId = doc.ref.parent?.parent?.id
+      if (!organizationId) return
+      const role = doc.get('role')
+      if (role !== 'owner' && role !== 'manager' && role !== 'staff') return
+      const orgSnap = await firestore.doc(`organizations/${organizationId}`).get()
+      if (!orgSnap.exists) return
+      const org = orgSnap.data() as { name?: string; slug?: string; university?: string | null }
+      memberships.push({
+        organizationId,
+        organizationName: org.name ?? 'Organization',
+        organizationSlug: org.slug ?? '',
+        university: org.university ?? null,
+        role,
+      })
+    }),
+  )
 }
 
 export { findMembership }

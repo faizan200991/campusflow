@@ -2,7 +2,7 @@
  * Submission screenshot capture — desktop (1440px) and mobile (390px)
  * against the LIVE deployed application.
  */
-import { test, expect } from '@playwright/test'
+import { test } from '@playwright/test'
 import fs from 'node:fs'
 
 const BASE = 'https://campusflow-ten-gules.vercel.app'
@@ -33,8 +33,6 @@ test('capture storefront screenshots', async ({ page }) => {
     await page.waitForTimeout(3000)
     await shot(page, 'desktop-03-storefront')
     // Product dialog
-    const product = page.locator('main button').filter({ hasText: /.+/ }).first()
-    const dialogBtn = page.locator('main button:visible')
     // Click a product card (buttons with product names)
     const card = page.locator('main > section button').nth(0)
     if (await card.count()) {
