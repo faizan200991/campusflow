@@ -74,10 +74,17 @@ export function sendError(res: VercelResponse, error: unknown, reqId: string): v
     status = 400
     code = 'validation_error'
     message = error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`).join('; ')
-  } else if (error instanceof Error && !isProd) {
-    // Development only: keep enough detail to debug.
-    code = 'internal'
-    message = error.message
+  } else if (error instanceof Error) {
+    // Configuration errors (missing/malformed env vars, bad service-account
+    // JSON) are safe to surface: they contain no credential values, and
+    // operators need the specifics to fix a deployment remotely.
+    if (error.message.includes('FIREBASE_') || error.message.includes('ILMU_') || error.message.includes('SERVICE_ACCOUNT')) {
+      code = 'config_error'
+      message = error.message
+    } else if (!isProd) {
+      code = 'internal'
+      message = error.message
+    }
   }
   // Non-HttpError in production → generic message; log server-side only.
   // Never log request URLs: tracking links and other bearer credentials must

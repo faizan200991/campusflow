@@ -75,6 +75,27 @@ export const catalogListResponseSchema = z.object({
   campaigns: z.array(publicCampaignSchema),
 })
 
+// ── Intelligence import (admin-approved rows) ──────────────────────────────
+
+export const importRowsRequestSchema = z.object({
+  organizationId: z.string().min(1),
+  campaignId: z.string().min(1),
+  importSessionId: z.string().min(1),
+  rows: z
+    .array(
+      z.object({
+        rowKey: z.string().min(1).max(64),
+        customerAlias: z.string().min(1).max(80),
+        productName: z.string().min(1).max(160),
+        variantName: z.string().max(120).optional(),
+        quantity: z.number().int().min(1).max(99),
+        customization: z.string().max(300).optional(),
+      }),
+    )
+    .min(1)
+    .max(50),
+})
+
 // ── Order tracking (token-authorized) ───────────────────────────────────────
 
 export const trackedOrderSchema = z.object({

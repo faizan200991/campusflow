@@ -11,6 +11,7 @@
 
 import { getAdminContext } from '../lib/firebase/admin.js'
 import { errors } from '../lib/api/middleware.js'
+import type { CreateOrderRequest } from './editing-inputs.js'
 import {
   isValidFulfillmentTransition,
   isValidPaymentTransition,
@@ -20,12 +21,7 @@ import {
 import { computeLineTotalSen, computeOrderTotalSen } from '../../shared/utils/money.js'
 import { createHash, randomBytes } from 'node:crypto'
 
-interface OrderItemInput {
-  productId: string
-  variantId: string
-  quantity: number
-  customization?: string
-}
+type OrderItemInput = CreateOrderRequest['items'][number]
 
 interface CreateOrderParams {
   organizationId: string

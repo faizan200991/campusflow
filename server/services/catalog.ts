@@ -5,6 +5,7 @@
 
 import { getAdminContext } from '../lib/firebase/admin.js'
 import { errors } from '../lib/api/middleware.js'
+import type { CreateProductInput } from './editing-inputs.js'
 
 import { randomBytes } from 'node:crypto'
 
@@ -75,18 +76,9 @@ export async function setCampaignStatus(
   await ref.update({ status: nextStatus, updatedAt: Date.now(), updatedBy: actorUid })
 }
 
-export interface CreateProductVariantInput {
-  name: string
-  priceSen: number
-  availableQuantity: number
-}
+export type CreateProductVariantInput = CreateProductInput['variants'][number]
 
-export interface CreateProductParams {
-  organizationId: string
-  campaignId: string
-  name: string
-  description?: string
-  customizable?: boolean
+export interface CreateProductParams extends Omit<CreateProductInput, 'variants' | 'actorUid'> {
   variants: CreateProductVariantInput[]
   actorUid: string
 }
