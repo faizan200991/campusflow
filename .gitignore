@@ -35,4 +35,8 @@ Thumbs.db
 
 # Vercel
 .vercel
+
+# Submission artifacts (documents + screenshots live outside the repo)
+*.docx
+screenshots/
 gateway-test.cjs
