@@ -9,6 +9,9 @@ import { LoadingState } from '@/components/ui/Loading'
 import { EmptyState, ErrorState } from '@/components/ui/States'
 import type { PublicCampaign } from '@shared/schemas/api'
 
+// Licensed Unsplash asset (students collaborating around a laptop on campus)
+const HERO_IMAGE = 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1200&q=80&auto=format&fit=crop'
+
 export function HomePage() {
   const [campaigns, setCampaigns] = useState<PublicCampaign[]>([])
   const [loading, setLoading] = useState(true)
@@ -30,57 +33,73 @@ export function HomePage() {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-lg border border-slate-200 bg-white p-6 shadow-card">
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-          Order from campus campaigns — without the WhatsApp chaos
-        </h1>
-        <p className="mt-1 max-w-2xl text-sm text-slate-600">
-          CampusFlow is the ordering platform for university clubs and student businesses.
-          Browse a campaign, pick your items, and check out as a guest — no account needed.
-        </p>
-        <form
-          className="mt-4 flex max-w-xl gap-2"
-          onSubmit={(event) => {
-            event.preventDefault()
-            load(search)
-          }}
-        >
-          <Input
-            type="search"
-            placeholder="Search campaigns or organizations…"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            aria-label="Search campaigns"
-          />
-          <Button type="submit" aria-label="Search">
-            <Search className="h-4 w-4" aria-hidden />
-            Search
-          </Button>
-        </form>
-        <div className="mt-4 flex flex-wrap gap-3 text-sm">
-          <Link to="/campaigns" className="font-medium text-brand-700 hover:text-brand-800">
-            Browse all campaigns
-          </Link>
-          <Link
-            to="/order/track"
-            className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-800"
-          >
-            <ScanLine className="h-4 w-4" aria-hidden />
-            Track an order
-          </Link>
-          <Link
-            to="/login"
-            className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-800"
-          >
-            <LogIn className="h-4 w-4" aria-hidden />
-            Club admin sign in
-          </Link>
-          <Link
-            to="/demo"
-            className="inline-flex items-center gap-1 font-medium text-brand-700 hover:text-brand-800"
-          >
-            Try the interactive demo
-          </Link>
+      <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-card">
+        <div className="grid lg:grid-cols-2">
+          {/* Text + search */}
+          <div className="p-6 sm:p-8">
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+              Order from campus campaigns —{' '}
+              <span className="text-brand-700">without the WhatsApp chaos</span>
+            </h1>
+            <p className="mt-2 max-w-lg text-sm text-slate-600 sm:text-base">
+              CampusFlow is the ordering platform for university clubs and student businesses.
+              Browse a campaign, pick your items, and check out as a guest — no account needed.
+            </p>
+            <form
+              className="mt-5 flex max-w-lg gap-2"
+              onSubmit={(event) => {
+                event.preventDefault()
+                load(search)
+              }}
+            >
+              <Input
+                type="search"
+                placeholder="Search campaigns or organizations…"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                aria-label="Search campaigns"
+              />
+              <Button type="submit" aria-label="Search">
+                <Search className="h-4 w-4" aria-hidden />
+                Search
+              </Button>
+            </form>
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+              <Link to="/campaigns" className="font-medium text-brand-700 hover:text-brand-800">
+                Browse all campaigns
+              </Link>
+              <Link
+                to="/order/track"
+                className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-800"
+              >
+                <ScanLine className="h-4 w-4" aria-hidden />
+                Track an order
+              </Link>
+              <Link
+                to="/login"
+                className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-800"
+              >
+                <LogIn className="h-4 w-4" aria-hidden />
+                Club admin sign in
+              </Link>
+              <Link
+                to="/demo"
+                className="inline-flex items-center gap-1 font-medium text-brand-700 hover:text-brand-800"
+              >
+                Try the interactive demo
+              </Link>
+            </div>
+          </div>
+          {/* Hero image */}
+          <div className="relative min-h-[200px] hidden sm:block">
+            <img
+              src={HERO_IMAGE}
+              alt="Students collaborating on a campus project"
+              className="absolute inset-0 h-full w-full object-cover"
+              loading="eager"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-brand-950/40 to-transparent" aria-hidden />
+          </div>
         </div>
       </section>
 
