@@ -95,7 +95,10 @@ export async function listCampaigns(filters: {
   const orgsSnapshot = await firestore.collection('organizations').limit(200).get()
   const orgs = new Map<string, { id: string; name: string; slug: string; university: string | null }>()
   for (const doc of orgsSnapshot.docs) {
-    const data = doc.data() as { name?: string; slug?: string; university?: string | null }
+    const data = doc.data() as { name?: string; slug?: string; university?: string | null; isDemo?: boolean }
+    // Demo campaigns never appear in genuine public campaign discovery —
+    // judges reach demo storefronts only through their session links.
+    if (data.isDemo) continue
     orgs.set(doc.id, {
       id: doc.id,
       name: data.name ?? 'Organization',
