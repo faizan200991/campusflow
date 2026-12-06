@@ -122,88 +122,89 @@ async function main() {
     { name: 'UM Food Cooperative', slug: 'um-food-cooperative', university: 'University of Malaya', category: 'Food' },
   ]
 
+  const U = (id: string) => `https://images.unsplash.com/photo-${id}?w=800&q=80&auto=format&fit=crop`
   const campaignSpecs = [
-    { org: 0, title: 'Spring Cultural Night Tickets (Showcase)', slug: 'spring-cultural-night', category: 'Events', days: 12, endsInDays: 5, collectionInfo: 'Demo Auditorium lobby, 6:00–8:00pm (MYT)', products: [
+    { org: 0, title: 'Spring Cultural Night Tickets (Showcase)', slug: 'spring-cultural-night', category: 'Events', days: 12, endsInDays: 5, collectionInfo: 'Demo Auditorium lobby, 6:00–8:00pm (MYT)', imageUrl: U('1531058020387-3be344556be6'), products: [
       { name: 'Standard Entry', variants: [{ name: 'Adult', priceSen: 2500, stock: 120 }] },
       { name: 'Student Entry', variants: [{ name: 'With Student ID', priceSen: 1500, stock: 200 }] },
       { name: 'Family Pack', variants: [{ name: '2 Adults + 2 Kids', priceSen: 7000, stock: 30 }] },
     ] },
-    { org: 1, title: 'Tech Accessories Sale (Showcase)', slug: 'tech-accessories', category: 'Technology', days: 15, endsInDays: 8, collectionInfo: 'Tech Lab counter, weekdays 10am–4pm (MYT)', products: [
+    { org: 1, title: 'Tech Accessories Sale (Showcase)', slug: 'tech-accessories', category: 'Technology', days: 15, endsInDays: 8, collectionInfo: 'Tech Lab counter, weekdays 10am–4pm (MYT)', imageUrl: U('1531346878377-a5be20888e57'), products: [
       { name: 'USB-C Cable', variants: [{ name: '1m', priceSen: 1200, stock: 60 }, { name: '2m', priceSen: 1800, stock: 45 }] },
       { name: 'Laptop Stand', variants: [{ name: 'Aluminium', priceSen: 4500, stock: 20 }] },
       { name: 'Mouse Pad', variants: [{ name: 'Standard', priceSen: 900, stock: 80 }] },
       { name: 'Phone Holder', variants: [{ name: 'Desk Stand', priceSen: 1400, stock: 50 }] },
       { name: 'Charger Brick', variants: [{ name: '20W USB-C', priceSen: 2500, stock: 40 }] },
     ] },
-    { org: 2, title: 'Business Club Snack Fundraiser (Showcase)', slug: 'biz-club-snacks', category: 'Entrepreneurship', days: 10, endsInDays: 3, collectionInfo: 'Biz School courtyard, 12:00–14:00 (MYT)', products: [
+    { org: 2, title: 'Business Club Snack Fundraiser (Showcase)', slug: 'biz-club-snacks', category: 'Entrepreneurship', days: 10, endsInDays: 3, collectionInfo: 'Biz School courtyard, 12:00–14:00 (MYT)', imageUrl: U('1504674900247-0877df9cc836'), products: [
       { name: 'Granola Pack', variants: [{ name: 'Small', priceSen: 700, stock: 50 }, { name: 'Family', priceSen: 1800, stock: 25 }] },
       { name: 'Iced Coffee Kit', variants: [{ name: 'Regular', priceSen: 1600, stock: 30 }] },
       { name: 'Trail Mix Pack', variants: [{ name: '300g', priceSen: 1100, stock: 40 }] },
       { name: 'Energy Bars', variants: [{ name: '5-Pack', priceSen: 1400, stock: 55 }] },
     ] },
-    { org: 3, title: 'Handmade Batik Collection (Showcase)', slug: 'handmade-batik', category: 'Handmade', days: 20, endsInDays: 10, collectionInfo: 'Craft Guild booth, Sat–Sun 9am–5pm (MYT)', products: [
+    { org: 3, title: 'Handmade Batik Collection (Showcase)', slug: 'handmade-batik', category: 'Handmade', days: 20, endsInDays: 10, collectionInfo: 'Craft Guild booth, Sat–Sun 9am–5pm (MYT)', imageUrl: U('1583863788434-e58a36330cf0'), products: [
       { name: 'Batik Pouch', variants: [{ name: 'Small', priceSen: 1500, stock: 40 }, { name: 'Large', priceSen: 2200, stock: 30 }] },
       { name: 'Batik Notebook', variants: [{ name: 'A5', priceSen: 1300, stock: 45 }] },
       { name: 'Keychain Set', variants: [{ name: '3-Pack', priceSen: 1000, stock: 60 }] },
       { name: 'Scarf', variants: [{ name: 'Hand-Dyed', priceSen: 2800, stock: 20 }] },
       { name: 'Tote (Batik)', variants: [{ name: 'Medium', priceSen: 1900, stock: 35 }] },
     ] },
-    { org: 4, title: 'Campus Food Fundraiser (Showcase)', slug: 'food-fundraiser', category: 'Food', days: 14, endsInDays: 4, collectionInfo: 'Food Co-op stall, weekdays 11am–2pm (MYT)', products: [
+    { org: 4, title: 'Campus Food Fundraiser (Showcase)', slug: 'food-fundraiser', category: 'Food', days: 14, endsInDays: 4, collectionInfo: 'Food Co-op stall, weekdays 11am–2pm (MYT)', imageUrl: U('1546069901-ba9599a7e63c'), products: [
       { name: 'Nasi Lemak', variants: [{ name: 'Regular', priceSen: 500, stock: 100 }, { name: 'Extra Rendang', priceSen: 700, stock: 60 }] },
       { name: 'Iced Chocolate', variants: [{ name: 'Regular', priceSen: 450, stock: 90 }, { name: 'Large', priceSen: 600, stock: 70 }] },
       { name: 'Fried Noodles', variants: [{ name: 'Regular', priceSen: 550, stock: 80 }] },
       { name: 'Mee Goreng', variants: [{ name: 'Regular', priceSen: 550, stock: 75 }] },
       { name: 'Teh Ais', variants: [{ name: 'Regular', priceSen: 300, stock: 120 }] },
     ] },
-    { org: 0, title: 'Charity Gala Dinner (Showcase)', slug: 'charity-gala', category: 'Events', days: 8, endsInDays: 15, collectionInfo: 'Grand Hall entrance, 7:00pm (MYT)', products: [
+    { org: 0, title: 'Charity Gala Dinner (Showcase)', slug: 'charity-gala', category: 'Events', days: 8, endsInDays: 15, collectionInfo: 'Grand Hall entrance, 7:00pm (MYT)', imageUrl: U('1519671482749-fd09be7ccebf'), products: [
       { name: 'Gala Ticket', variants: [{ name: 'Standard', priceSen: 5000, stock: 150 }, { name: 'VIP', priceSen: 8000, stock: 40 }] },
     ] },
-    { org: 1, title: 'Exam Survival Kit (Showcase)', slug: 'exam-survival-kit', category: 'Technology', days: 18, endsInDays: 12, collectionInfo: 'Library front desk, 9am–5pm (MYT)', products: [
+    { org: 1, title: 'Exam Survival Kit (Showcase)', slug: 'exam-survival-kit', category: 'Technology', days: 18, endsInDays: 12, collectionInfo: 'Library front desk, 9am–5pm (MYT)', imageUrl: U('1482049016688-2d3e1b311543'), products: [
       { name: 'Survival Kit', variants: [{ name: 'Standard Pack', priceSen: 2200, stock: 70 }] },
       { name: 'Highlighter Set', variants: [{ name: '6-Color', priceSen: 800, stock: 90 }] },
       { name: 'Sticky Notes Bundle', variants: [{ name: '5 Pads', priceSen: 700, stock: 80 }] },
     ] },
-    { org: 4, title: 'Ramadan Baking Pre-Order (Showcase)', slug: 'ramadan-baking', category: 'Food', days: 6, endsInDays: 18, collectionInfo: 'Co-op kitchen pickup, 4pm–7pm (MYT)', products: [
+    { org: 4, title: 'Ramadan Baking Pre-Order (Showcase)', slug: 'ramadan-baking', category: 'Food', days: 6, endsInDays: 18, collectionInfo: 'Co-op kitchen pickup, 4pm–7pm (MYT)', imageUrl: U('1484723091739-30a097e8f929'), products: [
       { name: 'Kuih Raya Box', variants: [{ name: 'Mixed 500g', priceSen: 2000, stock: 100 }, { name: 'Premium 800g', priceSen: 3200, stock: 50 }] },
       { name: 'Date Pack', variants: [{ name: '500g Ajwa', priceSen: 2800, stock: 40 }] },
     ] },
-    { org: 2, title: 'Club T-Shirt Drive (Showcase)', slug: 'club-tshirt-drive', category: 'Entrepreneurship', days: 16, endsInDays: 9, collectionInfo: 'Biz Club room, weekdays 3pm–5pm (MYT)', products: [
+    { org: 2, title: 'Club T-Shirt Drive (Showcase)', slug: 'club-tshirt-drive', category: 'Entrepreneurship', days: 16, endsInDays: 9, collectionInfo: 'Biz Club room, weekdays 3pm–5pm (MYT)', imageUrl: U('1521572163474-6864f9cf17ab'), products: [
       { name: 'Club T-Shirt', variants: [{ name: 'Size M', priceSen: 2500, stock: 60 }, { name: 'Size L', priceSen: 2500, stock: 60 }, { name: 'Size XL', priceSen: 2600, stock: 40 }] },
     ] },
-    { org: 3, title: 'Handmade Gift Set (Showcase)', slug: 'handmade-gift-set', category: 'Handmade', days: 9, endsInDays: 14, collectionInfo: 'Guild workshop, Sat 10am–4pm (MYT)', products: [
+    { org: 3, title: 'Handmade Gift Set (Showcase)', slug: 'handmade-gift-set', category: 'Handmade', days: 9, endsInDays: 14, collectionInfo: 'Guild workshop, Sat 10am–4pm (MYT)', imageUrl: U('1544816155-12df9643f363'), products: [
       { name: 'Gift Hamper', variants: [{ name: 'Small', priceSen: 3000, stock: 35 }, { name: 'Deluxe', priceSen: 5000, stock: 20 }] },
     ] },
-    { org: 0, title: 'Sports Day Merch (Showcase)', slug: 'sports-day-merch', category: 'Events', days: 5, endsInDays: 20, collectionInfo: 'Sports complex, event day (MYT)', products: [
+    { org: 0, title: 'Sports Day Merch (Showcase)', slug: 'sports-day-merch', category: 'Events', days: 5, endsInDays: 20, collectionInfo: 'Sports complex, event day (MYT)', imageUrl: U('1512621776951-a57141f2eefd'), products: [
       { name: 'Sports Jersey', variants: [{ name: 'Size M', priceSen: 3500, stock: 80 }, { name: 'Size L', priceSen: 3500, stock: 80 }] },
       { name: 'Drawstring Bag', variants: [{ name: 'Standard', priceSen: 1100, stock: 100 }] },
       { name: 'Cap', variants: [{ name: 'Embroidered', priceSen: 1800, stock: 60 }] },
     ] },
-    { org: 1, title: 'Coding Workshop Bundle (Showcase)', slug: 'coding-workshop', category: 'Technology', days: 11, endsInDays: 6, collectionInfo: 'Tech Lab, workshop day (MYT)', products: [
+    { org: 1, title: 'Coding Workshop Bundle (Showcase)', slug: 'coding-workshop', category: 'Technology', days: 11, endsInDays: 6, collectionInfo: 'Tech Lab, workshop day (MYT)', imageUrl: U('1567620905732-2d1ec7ab7445'), products: [
       { name: 'Workshop Seat', variants: [{ name: 'Early Bird', priceSen: 1000, stock: 40 }, { name: 'Regular', priceSen: 1500, stock: 60 }] },
     ] },
-    { org: 2, title: 'Charity Bake Sale (Showcase)', slug: 'charity-bake-sale', category: 'Entrepreneurship', days: 13, endsInDays: 2, collectionInfo: 'Campus cafe, 10am–2pm (MYT)', products: [
+    { org: 2, title: 'Charity Bake Sale (Showcase)', slug: 'charity-bake-sale', category: 'Entrepreneurship', days: 13, endsInDays: 2, collectionInfo: 'Campus cafe, 10am–2pm (MYT)', imageUrl: U('1555939594-58d7cb561ad1'), products: [
       { name: 'Brownie Box', variants: [{ name: '6-Piece', priceSen: 1500, stock: 40 }] },
       { name: 'Cookie Jar', variants: [{ name: 'Assorted', priceSen: 1800, stock: 35 }] },
       { name: 'Muffin Pack', variants: [{ name: '4-Piece', priceSen: 1200, stock: 45 }] },
     ] },
-    { org: 3, title: 'Art Print Collection (Showcase)', slug: 'art-prints', category: 'Handmade', days: 17, endsInDays: 11, collectionInfo: 'Art studio, weekdays 2pm–6pm (MYT)', products: [
+    { org: 3, title: 'Art Print Collection (Showcase)', slug: 'art-prints', category: 'Handmade', days: 17, endsInDays: 11, collectionInfo: 'Art studio, weekdays 2pm–6pm (MYT)', imageUrl: U('1519671482749-fd09be7ccebf'), products: [
       { name: 'Campus Art Print', variants: [{ name: 'A4', priceSen: 2500, stock: 30 }, { name: 'A3', priceSen: 4000, stock: 18 }] },
       { name: 'Postcard Set', variants: [{ name: '5-Pack', priceSen: 900, stock: 60 }] },
     ] },
-    { org: 4, title: 'Healthy Lunch Box (Showcase)', slug: 'healthy-lunch-box', category: 'Food', days: 7, endsInDays: 7, collectionInfo: 'Co-op fridge, daily 11am–3pm (MYT)', products: [
+    { org: 4, title: 'Healthy Lunch Box (Showcase)', slug: 'healthy-lunch-box', category: 'Food', days: 7, endsInDays: 7, collectionInfo: 'Co-op fridge, daily 11am–3pm (MYT)', imageUrl: U('1512621776951-a57141f2eefd'), products: [
       { name: 'Chicken Salad Box', variants: [{ name: 'Regular', priceSen: 900, stock: 70 }] },
       { name: 'Fruit Cup', variants: [{ name: 'Seasonal', priceSen: 600, stock: 85 }] },
       { name: 'Sandwich Wrap', variants: [{ name: 'Chicken', priceSen: 800, stock: 65 }, { name: 'Veggie', priceSen: 750, stock: 55 }] },
     ] },
-    { org: 0, title: 'Cultural Workshop Pass (Showcase)', slug: 'cultural-workshop-pass', category: 'Events', days: 10, endsInDays: 16, collectionInfo: 'Student center, workshop day (MYT)', products: [
+    { org: 0, title: 'Cultural Workshop Pass (Showcase)', slug: 'cultural-workshop-pass', category: 'Events', days: 10, endsInDays: 16, collectionInfo: 'Student center, workshop day (MYT)', imageUrl: U('1531058020387-3be344556be6'), products: [
       { name: 'Batik Workshop Pass', variants: [{ name: 'Student', priceSen: 1200, stock: 30 }, { name: 'Public', priceSen: 2000, stock: 20 }] },
       { name: 'Calligraphy Kit', variants: [{ name: 'Starter', priceSen: 1600, stock: 25 }] },
     ] },
-    { org: 1, title: 'Second-Hand Book Swap (Showcase)', slug: 'book-swap', category: 'Technology', days: 21, endsInDays: 13, collectionInfo: 'Engineering faculty, weekdays (MYT)', products: [
+    { org: 1, title: 'Second-Hand Book Swap (Showcase)', slug: 'book-swap', category: 'Technology', days: 21, endsInDays: 13, collectionInfo: 'Engineering faculty, weekdays (MYT)', imageUrl: U('1482049016688-2d3e1b311543'), products: [
       { name: 'Textbook (Used)', variants: [{ name: 'Good Condition', priceSen: 2000, stock: 25 }, { name: 'Fair Condition', priceSen: 1200, stock: 30 }] },
       { name: 'Reference Notes', variants: [{ name: 'Bound Set', priceSen: 1500, stock: 40 }] },
     ] },
-    { org: 2, title: 'Logo Merch Pre-Order (Showcase)', slug: 'logo-merch-preorder', category: 'Entrepreneurship', days: 12, endsInDays: 17, collectionInfo: 'Biz club room, preorder week (MYT)', products: [
+    { org: 2, title: 'Logo Merch Pre-Order (Showcase)', slug: 'logo-merch-preorder', category: 'Entrepreneurship', days: 12, endsInDays: 17, collectionInfo: 'Biz club room, preorder week (MYT)', imageUrl: U('1521572163474-6864f9cf17ab'), products: [
       { name: 'Sticker Pack', variants: [{ name: '10-Pack', priceSen: 600, stock: 100 }] },
       { name: 'Lanyard', variants: [{ name: 'Printed', priceSen: 700, stock: 80 }] },
       { name: 'Water Bottle', variants: [{ name: '600ml', priceSen: 1900, stock: 50 }] },
@@ -275,6 +276,7 @@ async function main() {
       organizationId: orgId, title: spec.title, slug: spec.slug, category: spec.category,
       description: 'Showcase demonstration campaign — fictional clearly labeled data.',
       collectionInfo: spec.collectionInfo,
+      imageUrl: spec.imageUrl,
       endsAt: now + spec.endsInDays * DAY,
       actorUid: ownerUid,
     })

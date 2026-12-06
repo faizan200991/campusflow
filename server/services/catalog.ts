@@ -18,6 +18,7 @@ export interface CreateCampaignParams {
   endsAt?: number
   category?: string
   collectionInfo?: string
+  imageUrl?: string
   actorUid: string
 }
 
@@ -45,6 +46,7 @@ export async function createCampaign(params: CreateCampaignParams): Promise<{ ca
     endsAt: params.endsAt ?? null,
     category: params.category ?? null,
     collectionInfo: params.collectionInfo ?? null,
+    imageUrl: params.imageUrl ?? null,
     orderCounter: 0,
     createdBy: params.actorUid,
     createdAt: Date.now(),

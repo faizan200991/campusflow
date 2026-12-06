@@ -31,6 +31,7 @@ export interface PublicProduct {
   productId: string
   name: string
   description: string | null
+  imageUrl: string | null
   customizable: boolean
   variants: Array<{
     variantId: string
@@ -49,6 +50,7 @@ interface CampaignDoc {
   startsAt?: number | null
   endsAt?: number | null
   collectionInfo?: string | null
+  imageUrl?: string | null
   createdAt?: number
 }
 
@@ -95,10 +97,10 @@ export async function listCampaigns(filters: {
   const orgsSnapshot = await firestore.collection('organizations').limit(200).get()
   const orgs = new Map<string, { id: string; name: string; slug: string; university: string | null }>()
   for (const doc of orgsSnapshot.docs) {
-    const data = doc.data() as { name?: string; slug?: string; university?: string | null; isDemo?: boolean }
-    // Demo campaigns never appear in genuine public campaign discovery —
-    // judges reach demo storefronts only through their session links.
-    if (data.isDemo) continue
+    const data = doc.data() as { name?: string; slug?: string; university?: string | null; isDemo?: boolean; isJudgeWorkspace?: boolean }
+    // Judge workspaces (temporary, per-session) never appear in genuine public
+    // campaign discovery. The dedicated labeled showcase org IS public.
+    if (data.isJudgeWorkspace) continue
     orgs.set(doc.id, {
       id: doc.id,
       name: data.name ?? 'Organization',
@@ -222,6 +224,7 @@ export async function getPublicProducts(
     const data = doc.data() as {
       name?: string
       description?: string | null
+      imageUrl?: string | null
       customizable?: boolean
       active?: boolean
       variants?: Array<{ id: string; name: string; priceSen: number }>
@@ -240,6 +243,7 @@ export async function getPublicProducts(
       productId: doc.id,
       name: data.name ?? 'Product',
       description: data.description ?? null,
+      imageUrl: data.imageUrl ?? null,
       customizable: data.customizable ?? false,
       variants,
     })

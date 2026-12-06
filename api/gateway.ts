@@ -58,6 +58,7 @@ const routes: Route[] = [
   { pattern: /^\/auth\/context$/, methods: ['GET'], handler: authContextHandler },
   { pattern: /^\/catalog$/, methods: ['GET'], handler: catalogHandler },
   { pattern: /^\/admin$/, methods: ['GET'], handler: adminHandler },
+  { pattern: /^\/admin\/stats$/, methods: ['GET'], handler: adminHandler },
   { pattern: /^\/admin\/catalog$/, methods: ['GET'], handler: adminCatalogHandler },
   { pattern: /^\/admin\/fulfillment$/, methods: ['GET', 'POST'], handler: adminFulfillmentHandler },
   { pattern: /^\/admin\/collection$/, methods: ['GET', 'POST'], handler: adminCollectionHandler },

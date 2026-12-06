@@ -44,6 +44,7 @@ export const publicProductSchema = z.object({
   productId: z.string().min(1),
   name: z.string().min(1),
   description: z.string().nullable(),
+  imageUrl: z.string().nullable(),
   customizable: z.boolean(),
   variants: z.array(publicVariantSchema).min(1),
 })
@@ -62,6 +63,7 @@ export const publicCampaignSchema = z.object({
   startsAt: z.number().nullable(),
   endsAt: z.number().nullable(),
   collectionInfo: z.string().nullable(),
+  imageUrl: z.string().nullable(),
   startingPriceSen: z.number().int().nonnegative().nullable(),
 })
 export type PublicCampaign = z.infer<typeof publicCampaignSchema>
@@ -196,6 +198,8 @@ export const createCampaignRequestSchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   startsAt: z.number().int().positive().optional(),
   endsAt: z.number().int().positive().optional(),
+  /** Campaign cover image URL (licensed remote asset). */
+  imageUrl: z.string().url().max(500).optional(),
   /** Public storefront category (e.g. Food, Merchandise) — display only. */
   category: z.string().max(80).optional(),
   /** Collection instructions shown publicly (location/time). */

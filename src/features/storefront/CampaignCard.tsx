@@ -24,9 +24,18 @@ export function CampaignCard({ campaign }: { campaign: PublicCampaign }) {
       to={`/shop/${campaign.organizationSlug}/${campaign.slug}`}
       className="group flex flex-col rounded-lg border border-slate-200 bg-white shadow-card transition-shadow hover:shadow-card-hover"
     >
-      <div className="flex h-24 items-center justify-center rounded-t-lg bg-gradient-to-br from-brand-50 to-slate-100">
-        <span className="text-2xl font-bold text-brand-700/60">{campaign.organizationName.charAt(0)}</span>
-      </div>
+      {campaign.imageUrl ? (
+        <img
+          src={campaign.imageUrl}
+          alt={`${campaign.title} campaign image`}
+          className="h-32 w-full rounded-t-lg object-cover"
+          loading="lazy"
+        />
+      ) : (
+        <div className="flex h-24 items-center justify-center rounded-t-lg bg-gradient-to-br from-brand-50 to-slate-100">
+          <span className="text-2xl font-bold text-brand-700/60">{campaign.organizationName.charAt(0)}</span>
+        </div>
+      )}
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex items-start justify-between gap-2">
           <h3 className="font-semibold leading-snug text-slate-900 group-hover:text-brand-800">

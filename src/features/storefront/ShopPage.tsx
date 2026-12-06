@@ -152,9 +152,18 @@ function ProductCard({
       disabled={!orderable || soldOut}
       className="flex flex-col rounded-lg border border-slate-200 bg-white p-4 text-left shadow-card transition-shadow hover:shadow-card-hover disabled:cursor-not-allowed disabled:opacity-60"
     >
-      <div className="flex h-20 items-center justify-center rounded-md bg-brand-50">
-        <span className="text-xl font-bold text-brand-700/50">{product.name.charAt(0)}</span>
-      </div>
+      {product.imageUrl ? (
+        <img
+          src={product.imageUrl}
+          alt={product.name}
+          className="h-32 w-full rounded-md object-cover"
+          loading="lazy"
+        />
+      ) : (
+        <div className="flex h-20 items-center justify-center rounded-md bg-brand-50">
+          <span className="text-xl font-bold text-brand-700/50">{product.name.charAt(0)}</span>
+        </div>
+      )}
       <h3 className="mt-3 font-semibold text-slate-900">{product.name}</h3>
       {product.description && <p className="mt-1 line-clamp-2 text-sm text-slate-500">{product.description}</p>}
       <div className="mt-3 flex items-center justify-between">
