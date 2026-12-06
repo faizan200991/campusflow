@@ -90,7 +90,21 @@ Wei Ming: change mine to 2 ya
 
 4. Nadia - same as Fatihah but 1 only
 
-5. Daniel - fried noodles 4`
+5. Daniel - fried noodles 4
+
+6. Mei Ling - kuih raya box premium 1, will pay by transfer, ref MYBANK-8812
+
+7. Arjun - usb-c cable 2m x2
+
+8. Sofia - batik pouch large 2, gift wrap please, collect at booth 3 saturday
+
+9. Unknown item order - roti canai 5
+
+10. Zulhilmi - gala ticket VIP 2
+
+11. Priya - highlighter set 3 & sticky notes bundle 1
+
+12. Adam - brownie box 2, paid online receipt #BN-2231, pickup friday 1pm`
 
 export function AdminIntelligencePage() {
   const [stage, setStage] = useState(0)

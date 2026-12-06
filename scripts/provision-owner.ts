@@ -12,6 +12,18 @@
  * vars for an explicitly authorized project.
  */
 
+import { readFileSync } from 'node:fs'
+
+// Auto-load .env.local so FIREBASE_SERVICE_ACCOUNT_PATH can live there
+// (CMD `set` cannot handle inline JSON).
+try {
+  const envFile = readFileSync(new URL('../.env.local', import.meta.url), 'utf8')
+  for (const line of envFile.split(String.fromCharCode(10))) {
+    const m = /^([A-Z_]+)=(.*)$/.exec(line)
+    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].trim()
+  }
+} catch { /* optional */ }
+
 import { getAdminContext } from '../server/lib/firebase/admin'
 import type { StaffRole } from '../shared/auth/roles'
 

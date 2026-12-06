@@ -65,6 +65,19 @@ npm run dev              # frontend on :5173 (proxies /api → :3001)
 Never set `VITE_USE_FIREBASE_EMULATORS=true` in production — the client ignores it in
 production builds by design.
 
+### Authorized domains (required for production sign-in)
+
+Firebase console → Authentication → Settings → Authorized domains → add your Vercel
+domain (e.g. `campusflow-ten-gules.vercel.app`). Without this the console warns and
+admin sign-in from the deployed site fails.
+
+### Firestore indexes
+
+The members collection-group lookup needs no composite index (Firestore resolves
+single-field collection-group queries automatically; deploying one returns HTTP 400
+"not necessary"). The service layer falls back to a bounded direct scan if the
+collection-group query ever fails. `firestore.indexes.json` is intentionally empty.
+
 ## 5. Provision the first organization owner
 
 ```bash

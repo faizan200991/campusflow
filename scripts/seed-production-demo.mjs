@@ -116,7 +116,7 @@ for (const spec of campaigns) {
       variants.push({ id, name: variant.name, priceSen: variant.priceSen })
       await db.doc(`organizations/${ORG_ID}/inventory/${id}`).set({
         productId: productRef.id, variantId: id, variantName: variant.name,
-        availableQuantity: variant.availableQuantity, updatedAt: Date.now(),
+        availableQuantity: variant.stock ?? variant.availableQuantity, updatedAt: Date.now(),
       })
     }
     await productRef.set({
