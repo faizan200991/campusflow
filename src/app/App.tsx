@@ -10,6 +10,7 @@ import { HomePage } from '@/features/storefront/HomePage'
 import { CampaignsPage } from '@/features/storefront/CampaignsPage'
 import { ShopPage } from '@/features/storefront/ShopPage'
 import { PageLoading } from '@/components/ui/Loading'
+import { TrackLookupPage } from '@/features/storefront/TrackLookupPage'
 
 // Heavy routes are lazy-loaded: the initial bundle only contains the
 // storefront shell; ERP modules (Recharts, QR libs) load on navigation.
@@ -73,14 +74,7 @@ export default function App() {
           }
         />
         <Route path="/checkout/success" element={<Navigate to="/" replace />} />
-        <Route
-          path="/order/track"
-          element={
-            <PlaceholderPage
-              route={{ ...routes.orderTracking, title: 'Track an Order', plannedFor: 'Paste your tracking link below', status: 'placeholder' }}
-            />
-          }
-        />
+        <Route path="/order/track" element={<TrackLookupPage />} />
         <Route
           path="/order/:trackingToken"
           element={
