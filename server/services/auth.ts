@@ -24,16 +24,37 @@ export async function getAuthContext(uid: string): Promise<{
   const email = user.email ?? null
   const isAnonymous = user.providerData.length === 0
 
-  // Discover memberships. Memberships are written by trusted provisioning only;
-  // a collectionGroup query on members filtered by our uid is the canonical lookup.
-  const membershipSnapshots = await firestore
-    .collectionGroup('members')
-    .where('uid', '==', uid)
-    .get()
-
+  // Discover memberships. Memberships are written by trusted provisioning only.
+  // Primary lookup: collectionGroup query (requires the deployed index).
+  // Fallback: bounded scan of organizations checking members/{uid} directly —
+  // keeps /api/auth/context working if the index is missing/not yet deployed.
   const memberships: MembershipContext[] = []
-  for (const doc of membershipSnapshots.docs) {
-    const organizationId = doc.ref.parent.parent?.id
+
+  try {
+    const membershipSnapshots = await firestore
+      .collectionGroup('members')
+      .where('uid', '==', uid)
+      .get()
+    await collectMemberships(membershipSnapshots.docs, memberships)
+  } catch {
+    // Index missing/not deployed yet — bounded direct scan (≤200 orgs).
+    const orgsSnapshot = await firestore.collection('organizations').limit(200).get()
+    for (const orgDoc of orgsSnapshot.docs) {
+      const memberDoc = await orgDoc.ref.collection('members').doc(uid).get()
+      if (memberDoc.exists) await collectMemberships([memberDoc], memberships)
+    }
+  }
+
+  return { uid, email, isAnonymous, memberships }
+}
+
+async function collectMemberships(
+  docs: Array<{ ref: { parent: { parent?: { id?: string } | null } }; get: (field: string) => unknown }>,
+  memberships: MembershipContext[],
+): Promise<void> {
+  const { firestore } = getAdminContext()
+  for (const doc of docs) {
+    const organizationId = doc.ref.parent?.parent?.id
     if (!organizationId) continue
     const role = doc.get('role')
     if (role !== 'owner' && role !== 'manager' && role !== 'staff') continue
@@ -48,8 +69,6 @@ export async function getAuthContext(uid: string): Promise<{
       role,
     })
   }
-
-  return { uid, email, isAnonymous, memberships }
 }
 
 export { findMembership }
