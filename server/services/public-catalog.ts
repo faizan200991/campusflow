@@ -23,6 +23,7 @@ export interface PublicCampaign {
   startsAt: number | null
   endsAt: number | null
   collectionInfo: string | null
+  imageUrl: string | null
   /** Lowest variant price in sen across campaign products, for card display. */
   startingPriceSen: number | null
 }
@@ -80,6 +81,7 @@ function toPublicCampaign(
     startsAt: campaign.startsAt ?? null,
     endsAt: campaign.endsAt ?? null,
     collectionInfo: campaign.collectionInfo ?? null,
+    imageUrl: campaign.imageUrl ?? null,
     startingPriceSen: null, // filled by listCampaigns when products are included
   }
 }
@@ -97,10 +99,10 @@ export async function listCampaigns(filters: {
   const orgsSnapshot = await firestore.collection('organizations').limit(200).get()
   const orgs = new Map<string, { id: string; name: string; slug: string; university: string | null }>()
   for (const doc of orgsSnapshot.docs) {
-    const data = doc.data() as { name?: string; slug?: string; university?: string | null; isDemo?: boolean; isJudgeWorkspace?: boolean }
-    // Judge workspaces (temporary, per-session) never appear in genuine public
-    // campaign discovery. The dedicated labeled showcase org IS public.
-    if (data.isJudgeWorkspace) continue
+    const data = doc.data() as { name?: string; slug?: string; university?: string | null; isDemo?: boolean; isShowcase?: boolean }
+    // Judge workspaces and runtime demo sessions never appear in genuine public
+    // discovery. The labeled showcase orgs (isShowcase) ARE public.
+    if (data.isDemo && !data.isShowcase) continue
     orgs.set(doc.id, {
       id: doc.id,
       name: data.name ?? 'Organization',

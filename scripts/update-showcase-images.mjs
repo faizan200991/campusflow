@@ -83,12 +83,12 @@ for (const orgId of orgs) {
       await doc.ref.update({ imageUrl: U(imageUrl) })
       campaignsUpdated++
     }
-    const products = await doc.ref.collection('products').get()
+    const products = await db.collection(`organizations/${orgId}/products`).get()
     for (const p of products.docs) {
       const name = p.data().name
-      const pImageUrl = productImages[name]
-      if (pImageUrl) {
-        await p.ref.update({ imageUrl: U(pImageUrl) })
+      const key = productImages[name] ? name : Object.keys(productImages).find(k => name && name.includes(k))
+      if (key) {
+        await p.ref.update({ imageUrl: U(productImages[key]) })
         productsUpdated++
       }
     }
