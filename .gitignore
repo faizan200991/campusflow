@@ -38,7 +38,7 @@ Thumbs.db
 
 # Submission artifacts (documents + screenshots live outside the repo)
 *.docx
-screenshots/
+/screenshots/
 screenshots-state.json
 gateway-test.cjs
 screenshots-state.json
