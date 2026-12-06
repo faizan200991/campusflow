@@ -13,5 +13,8 @@ export default async function handler(_req: VercelRequest, res: VercelResponse):
     ok: true,
     service: 'campusflow-api',
     phase: '01-foundation',
+    // Bump when the API changes; lets anyone verify which build is deployed
+    // without dashboard access. Commit 7d8d3e4 = ESM fix.
+    build: 'esm-7d8d3e4',
   })
 }
