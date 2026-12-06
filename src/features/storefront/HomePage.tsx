@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Search, PackageSearch, LogIn, ScanLine } from 'lucide-react'
+import { Search, PackageSearch } from 'lucide-react'
 import { fetchCampaigns } from './storefront-api'
 import { CampaignCard } from './CampaignCard'
 import { Button } from '@/components/ui/Button'
@@ -64,31 +63,6 @@ export function HomePage() {
                 Search
               </Button>
             </form>
-            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-              <Link to="/campaigns" className="font-medium text-brand-700 hover:text-brand-800">
-                Browse all campaigns
-              </Link>
-              <Link
-                to="/order/track"
-                className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-800"
-              >
-                <ScanLine className="h-4 w-4" aria-hidden />
-                Track an order
-              </Link>
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-800"
-              >
-                <LogIn className="h-4 w-4" aria-hidden />
-                Club admin sign in
-              </Link>
-              <Link
-                to="/demo"
-                className="inline-flex items-center gap-1 font-medium text-brand-700 hover:text-brand-800"
-              >
-                Try the interactive demo
-              </Link>
-            </div>
           </div>
           {/* Hero image */}
           <div className="relative min-h-[200px] hidden sm:block">
