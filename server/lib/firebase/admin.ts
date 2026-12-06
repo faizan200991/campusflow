@@ -80,7 +80,10 @@ export function getAdminContext(env: NodeJS.ProcessEnv = process.env): AdminCont
     if (json) {
       const account = parseServiceAccountJson(json)
       if (account.projectId !== projectId) {
-        throw new Error('FIREBASE_PROJECT_ID does not match the service account project_id.')
+        throw new Error(
+          `FIREBASE_PROJECT_ID ("${projectId}") does not match the service account project_id ("${account.projectId}"). ` +
+          'Set FIREBASE_PROJECT_ID=campusflow-web and regenerate FIREBASE_SERVICE_ACCOUNT_JSON from the campusflow-web project.',
+        )
       }
       credential = cert({
         projectId: account.projectId,
@@ -92,7 +95,9 @@ export function getAdminContext(env: NodeJS.ProcessEnv = process.env): AdminCont
       // statically — it is a builtin and works in both CJS and ESM output.
       const account = parseServiceAccountJson(readFileSync(path, 'utf8'))
       if (account.projectId !== projectId) {
-        throw new Error('FIREBASE_PROJECT_ID does not match the service account project_id.')
+        throw new Error(
+          `FIREBASE_PROJECT_ID ("${projectId}") does not match the service account project_id ("${account.projectId}").`,
+        )
       }
       credential = cert({
         projectId: account.projectId,
