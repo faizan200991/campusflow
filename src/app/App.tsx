@@ -15,35 +15,35 @@ import { TrackLookupPage } from '@/features/storefront/TrackLookupPage'
 // Heavy routes are lazy-loaded: the initial bundle only contains the
 // storefront shell; ERP modules (Recharts, QR libs) load on navigation.
 const CheckoutPage = lazy(() =>
-  import('@/features/storefront/CheckoutPage').then((m) => ({ default: m.CheckoutPage })))
+  import('@/features/storefront/CheckoutPage').then((m) => ({ default: m.CheckoutPage })).catch(onChunkError))
 const OrderConfirmationView = lazy(() =>
-  import('@/features/storefront/CheckoutPage').then((m) => ({ default: m.OrderConfirmationView })))
+  import('@/features/storefront/CheckoutPage').then((m) => ({ default: m.OrderConfirmationView })).catch(onChunkError))
 const OrderTrackingPage = lazy(() =>
-  import('@/features/storefront/OrderTrackingPage').then((m) => ({ default: m.OrderTrackingPage })))
+  import('@/features/storefront/OrderTrackingPage').then((m) => ({ default: m.OrderTrackingPage })).catch(onChunkError))
 const OverviewPage = lazy(() =>
-  import('@/features/admin/OverviewPage').then((m) => ({ default: m.OverviewPage })))
+  import('@/features/admin/OverviewPage').then((m) => ({ default: m.OverviewPage })).catch(onChunkError))
 const AdminCampaignsPage = lazy(() =>
-  import('@/features/admin/AdminCampaignsPage').then((m) => ({ default: m.AdminCampaignsPage })))
+  import('@/features/admin/AdminCampaignsPage').then((m) => ({ default: m.AdminCampaignsPage })).catch(onChunkError))
 const AdminProductsPage = lazy(() =>
-  import('@/features/admin/AdminProductsPage').then((m) => ({ default: m.AdminProductsPage })))
+  import('@/features/admin/AdminProductsPage').then((m) => ({ default: m.AdminProductsPage })).catch(onChunkError))
 const AdminOrdersPage = lazy(() =>
-  import('@/features/admin/AdminOrdersPage').then((m) => ({ default: m.AdminOrdersPage })))
+  import('@/features/admin/AdminOrdersPage').then((m) => ({ default: m.AdminOrdersPage })).catch(onChunkError))
 const AdminFulfillmentPage = lazy(() =>
-  import('@/features/admin/AdminFulfillmentPage').then((m) => ({ default: m.AdminFulfillmentPage })))
+  import('@/features/admin/AdminFulfillmentPage').then((m) => ({ default: m.AdminFulfillmentPage })).catch(onChunkError))
 const AdminCollectionPage = lazy(() =>
-  import('@/features/admin/AdminCollectionPage').then((m) => ({ default: m.AdminCollectionPage })))
+  import('@/features/admin/AdminCollectionPage').then((m) => ({ default: m.AdminCollectionPage })).catch(onChunkError))
 const AdminAnalyticsPage = lazy(() =>
-  import('@/features/admin/AdminAnalyticsPage').then((m) => ({ default: m.AdminAnalyticsPage })))
+  import('@/features/admin/AdminAnalyticsPage').then((m) => ({ default: m.AdminAnalyticsPage })).catch(onChunkError))
 const AdminIntelligencePage = lazy(() =>
-  import('@/features/admin/AdminIntelligencePage').then((m) => ({ default: m.AdminIntelligencePage })))
+  import('@/features/admin/AdminIntelligencePage').then((m) => ({ default: m.AdminIntelligencePage })).catch(onChunkError))
 const AdminPaymentsPage = lazy(() =>
-  import('@/features/admin/AdminOpsPages').then((m) => ({ default: m.AdminPaymentsPage })))
+  import('@/features/admin/AdminOpsPages').then((m) => ({ default: m.AdminPaymentsPage })).catch(onChunkError))
 const AdminSettingsPage = lazy(() =>
-  import('@/features/admin/AdminOpsPages').then((m) => ({ default: m.AdminSettingsPage })))
+  import('@/features/admin/AdminOpsPages').then((m) => ({ default: m.AdminSettingsPage })).catch(onChunkError))
 const DemoPage = lazy(() =>
-  import('@/features/demo/DemoPages').then((m) => ({ default: m.DemoPage })))
+  import('@/features/demo/DemoPages').then((m) => ({ default: m.DemoPage })).catch(onChunkError))
 const DemoAdminPage = lazy(() =>
-  import('@/features/demo/DemoPages').then((m) => ({ default: m.DemoAdminPage })))
+  import('@/features/demo/DemoPages').then((m) => ({ default: m.DemoAdminPage })).catch(onChunkError))
 
 import type { CheckoutResult } from '@/features/storefront/CheckoutPage'
 
