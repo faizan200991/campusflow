@@ -32,7 +32,10 @@ export function useAuthContext(): {
     }
     let cancelled = false
     setLoading(true)
+    // A fresh signed-in user must not inherit the pre-login error state
+    // (e.g. the 401 raised while on the login page before authentication).
     setError(null)
+    setErrorCode(null)
 
     apiRequest(
       '/api/auth/context',
